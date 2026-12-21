@@ -31,7 +31,7 @@ The media core knows nothing about UI frameworks. Every package here depends on 
 
 | Package | Target | What it provides |
 | --- | --- | --- |
-| `LingFan.Media.UI.Shared` | `net10.0` | Host-agnostic integration core: CPU software frame conversion with one pixel-format, color-matrix and bilinear chroma-upsampling implementation; referenced transitively by every host package |
+| `LingFan.Media.UI.Shared` | `net10.0` | Host-agnostic integration core: CPU software frame conversion (one pixel-format, color-matrix and bilinear chroma-upsampling implementation) and player/renderer binding coordination (fallback chain, health tracking, frame subscription convergence); referenced transitively by every host package |
 | `LingFan.Media.UI.Avalonia` | `net10.0` | Avalonia `VideoView`, companion controls (`MediaControl`, `AudioVisualizer`, progress/volume controls), Skia CPU presenter and the Composition GPU presenters |
 | `LingFan.Media.UI.Avalonia.Android` | `net10.0-android` | `UseLingFanMediaAndroidVulkan()` — an Android Vulkan device shared between the Avalonia compositor and the video pipeline |
 | `LingFan.Media.UI.AwAUI` | `net10.0` | AwAUI `VideoView`, renderer bridge and platform zero-copy presenters (D3D11, Metal, Android AHardwareBuffer → GLES, Vulkan shared surface) with CPU fallback. References AwAUI `0.3.0-preview.2` |

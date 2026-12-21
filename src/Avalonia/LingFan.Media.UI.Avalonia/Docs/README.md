@@ -100,7 +100,7 @@ Release with `await Video.DisposePlayerAsync()`.
 | `RendererType` | `Type?` | `null` — matched against the factory type name, tried first |
 | `AspectRatioMode` | `AspectRatioMode` | `Uniform` |
 | `Stretch` | `Stretch` | `Uniform` |
-| `IsLoading` | `bool` | `false` — read-only |
+| `IsLoading` | `bool` | `false` — read-only; `true` while opening or buffering, `false` in every other state |
 | `Services` | `IServiceProvider?` | `null` |
 | `PlayerChanged` / `FrameRendered` | events | — |
 

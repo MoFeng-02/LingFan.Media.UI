@@ -1,24 +1,14 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Layout;
 using Avalonia.Media;
-using Avalonia.Platform;
-using Avalonia.Threading;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
+using LingFan.Media.Abstractions;
 
 namespace LingFan.Media.UI.Avalonia;
 
-// VideoView 的字幕叠加职责段：字幕帧接收与字幕层绘制。（部分类，按职责拆分，编译期等价）。
-public sealed partial class VideoView : Control, IRenderTarget
+// VideoView 的字幕叠加职责段：字幕层绘制与样式色解析。（部分类，按职责拆分，编译期等价）。
+// 字幕帧的接收与重绘调度由 IVideoViewBinderHost.OnSubtitleReceived 钩子承担，见主文件。
+public sealed partial class VideoView
 {
-// OnSubtitleReceived 接收字幕帧并调度 UI 线程重绘；RenderSubtitle 在视频层之上绘制半透明底字幕；ParseColorBrush 解析样式色。
-    private void OnSubtitleReceived(object? sender, SubtitleFrame? subtitle)
-    {
-        _currentSubtitle = subtitle;
-        Dispatcher.UIThread.Post(() => InvalidateVisual());
-    }
-
     /// <summary>
     /// 渲染字幕叠加层。在视频帧之上、UI 控件之下（z-order 居中）。
     /// </summary>
@@ -87,5 +77,4 @@ public sealed partial class VideoView : Control, IRenderTarget
             return new SolidColorBrush(fallback);
         }
     }
-
 }

@@ -31,7 +31,7 @@ LingFan.Media.UI.*  →  LingFan.Media.*（核心 NuGet 包）
 
 | 包 | 目标框架 | 提供什么 |
 | --- | --- | --- |
-| `LingFan.Media.UI.Shared` | `net10.0` | 宿主无关的集成内核：软件帧 CPU 转换（统一像素格式、色域矩阵与双线性色度上采样）；被各宿主包传递引用 |
+| `LingFan.Media.UI.Shared` | `net10.0` | 宿主无关的集成内核：软件帧 CPU 转换（统一像素格式、色域矩阵与双线性色度上采样）与播放器/渲染器绑定协调（回退链、健康拉黑、帧订阅收敛）；被各宿主包传递引用 |
 | `LingFan.Media.UI.Avalonia` | `net10.0` | Avalonia 的 `VideoView`、配套控件（`MediaControl`、`AudioVisualizer`、进度/音量控件）、Skia CPU 呈现器与 Composition GPU 呈现器 |
 | `LingFan.Media.UI.Avalonia.Android` | `net10.0-android` | `UseLingFanMediaAndroidVulkan()`——让 Avalonia 合成器与视频管线共用一个 Android Vulkan 设备 |
 | `LingFan.Media.UI.AwAUI` | `net10.0` | AwAUI 的 `VideoView`、渲染桥接与各平台零拷贝呈现（D3D11、Metal、Android AHardwareBuffer → GLES、Vulkan 共享表面）及 CPU 回退；依赖 AwAUI `0.3.0-preview.2` |
