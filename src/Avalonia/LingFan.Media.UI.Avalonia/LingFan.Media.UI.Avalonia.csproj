@@ -23,6 +23,10 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<ProjectReference Include="..\..\Shared\LingFan.Media.UI.Shared\LingFan.Media.UI.Shared.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<AvaloniaXaml Include="Assets\**\*.axaml" />
 	</ItemGroup>
 

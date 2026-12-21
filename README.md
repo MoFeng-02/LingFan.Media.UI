@@ -31,6 +31,7 @@ The media core knows nothing about UI frameworks. Every package here depends on 
 
 | Package | Target | What it provides |
 | --- | --- | --- |
+| `LingFan.Media.UI.Shared` | `net10.0` | Host-agnostic integration core: CPU software frame conversion with one pixel-format, color-matrix and bilinear chroma-upsampling implementation; referenced transitively by every host package |
 | `LingFan.Media.UI.Avalonia` | `net10.0` | Avalonia `VideoView`, companion controls (`MediaControl`, `AudioVisualizer`, progress/volume controls), Skia CPU presenter and the Composition GPU presenters |
 | `LingFan.Media.UI.Avalonia.Android` | `net10.0-android` | `UseLingFanMediaAndroidVulkan()` — an Android Vulkan device shared between the Avalonia compositor and the video pipeline |
 | `LingFan.Media.UI.AwAUI` | `net10.0` | AwAUI `VideoView`, renderer bridge and platform zero-copy presenters (D3D11, Metal, Android AHardwareBuffer → GLES, Vulkan shared surface) with CPU fallback. References AwAUI `0.3.0-preview.2` |
@@ -83,6 +84,7 @@ dotnet pack   nuget.slnx -c Release --no-build   -p:UseLocalMediaProjects=false
 
 ```text
 src/
+  Shared/LingFan.Media.UI.Shared/              Host-agnostic integration core (CPU software frame conversion)
   Avalonia/LingFan.Media.UI.Avalonia/          Avalonia host layer
   Avalonia/LingFan.Media.UI.Avalonia.Android/  Android Vulkan bridge
   AwAUI/LingFan.Media.UI.AwAUI/                AwAUI host layer
@@ -94,8 +96,9 @@ Tools/
   MauiTools/            LingFan.Media.MauiProbe (MAUI probe)
 Test/
   LingFan.Media.UI.AwAUI.Tests/                 Unit tests (kept at the repository root, not under src/)
+  LingFan.Media.UI.Shared.Tests/                Unit tests (host-agnostic frame conversion)
 LingFan.Media.UI.slnx                           Full solution: libraries + probes + tests
-nuget.slnx                                      Release packing surface: the 4 UI packages only
+nuget.slnx                                      Release packing surface: the 5 UI packages only
 Directory.Build.props / Directory.Build.targets / Directory.Packages.props / global.json
 Targets/                                        Shared comment/quality gates, AOT toolchain pin, OpenHarmony AOT link
 ```
@@ -108,6 +111,7 @@ Prerequisites: .NET SDK **10.0.405** or newer 10.0.4xx (see `global.json`). Plat
 
 ```powershell
 # Unit tests (3 platforms in CI; enumerate all Test/*.Tests projects)
+dotnet test --project Test/LingFan.Media.UI.Shared.Tests/LingFan.Media.UI.Shared.Tests.csproj --no-progress
 dotnet test --project Test/LingFan.Media.UI.AwAUI.Tests/LingFan.Media.UI.AwAUI.Tests.csproj --no-progress
 
 # Build all packages against local LingFan.Media sources (development default)
@@ -149,6 +153,6 @@ The old package IDs stopped at 0.3.0. Replace the PackageReference and update `u
 ## Documentation and license
 
 - Media core: [LingFan.Media README](https://github.com/MoFeng-02/LingFan.Media/blob/main/README.md) · [architecture](https://github.com/MoFeng-02/LingFan.Media/blob/main/docs/guide/architecture.md)
-- UI usage details: each package's `Docs/README.md` in this repository (`src/Avalonia/.../Docs/README.md`, `src/AwAUI/.../Docs/README.md`, `src/Maui/.../Docs/README.md`)
+- UI usage details: each package's `Docs/README.md` in this repository (`src/Shared/.../Docs/README.md`, `src/Avalonia/.../Docs/README.md`, `src/AwAUI/.../Docs/README.md`, `src/Maui/.../Docs/README.md`)
 
 Own code is licensed under the **Apache License 2.0** — see [LICENSE](./LICENSE). Third-party components and their obligations (Avalonia, .NET MAUI, AwAUI, Microsoft.Extensions.*, etc.) are listed in [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) (also in Chinese: [THIRD_PARTY_NOTICES.zh.md](./THIRD_PARTY_NOTICES.zh.md)).

@@ -47,6 +47,10 @@
 		<PackageReference Include="LingFan.Media.Composition" Condition="'$(UseLocalMediaProjects)' != 'true'" />
 	</ItemGroup>
 
+	<ItemGroup>
+		<ProjectReference Include="..\..\Shared\LingFan.Media.UI.Shared\LingFan.Media.UI.Shared.csproj" />
+	</ItemGroup>
+
 	<!-- Windows 专属 GPU 互操作依赖：只在 windows TFM 下引用，避免其它平台被 D3D11 资产污染。
 	     GPUShare.D3D11 提供 NV12 转 BGRA 的 VideoProcessor 转换与手写 vtable 互操作原语（public）；
 	     本层不引用 Renderers.D3D11——共享 ID3D11Device 经契约 IGpuDeviceContext 取得，依赖倒置严守。 -->

@@ -30,6 +30,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\Shared\LingFan.Media.UI.Shared\LingFan.Media.UI.Shared.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="LingFan.Media.UI.AwAUI.Tests" />
   </ItemGroup>
 

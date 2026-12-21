@@ -1,3 +1,5 @@
+using LingFan.Media.UI.Shared;
+
 namespace LingFan.Media.UI.AwAUI;
 
 /// <summary>
@@ -5,8 +7,9 @@ namespace LingFan.Media.UI.AwAUI;
 /// </summary>
 /// <remarks>
 /// <para>输入为交错 NV12（Y 平面 + UV 平面），输出为 RGBA8888 预乘等价位图（alpha 恒为 255）。
-/// 色度按 BT.601 有限范围（16~235）换算；像素写入目标位图后递增其内容版本，
-/// 使 AwAUI 渲染后端的位图/纹理缓存失效。</para>
+/// 像素转换委托 <see cref="SoftwareFrameConverter"/>：色域取 <c>sw.ColorInfo ?? frame.ColorInfo</c>，
+/// 两者均为空或未指定时按 BT.601 Full；子采样色度按双线性上采样。
+/// 像素写入目标位图后递增其内容版本，使 AwAUI 渲染后端的位图/纹理缓存失效。</para>
 /// <para>纯托管计算、同步、无额外分配（像素直接写入目标位图非托管缓冲）。</para>
 /// </remarks>
 public static class Nv12FrameConverter
@@ -30,34 +33,9 @@ public static class Nv12FrameConverter
             || destination.Format != global::AwAUI.Graphics.PixelFormat.Rgba8888)
             return false;
 
-        int stride = sw.Stride > 0 ? sw.Stride : width;
-        ReadOnlySpan<byte> src = sw.Data.Span;
-        long requiredBytes = (long)stride * height + (long)stride * ((height + 1) / 2);
-        if (stride < width || src.Length < requiredBytes)
+        var buffer = new AwAuiBitmapPixelBuffer(destination);
+        if (!SoftwareFrameConverter.TryConvert(sw, buffer, frame.ColorInfo))
             return false;
-
-        int uvOffset = stride * height;
-        for (int y = 0; y < height; y++)
-        {
-            ReadOnlySpan<byte> yRow = src.Slice(y * stride, width);
-            ReadOnlySpan<byte> uvRow = src.Slice(uvOffset + (y / 2) * stride, stride);
-            Span<byte> dst = destination.GetRow(y);
-            for (int x = 0; x < width; x++)
-            {
-                int c = yRow[x] - 16;
-                int uvIndex = x & ~1;
-                int d = uvRow[uvIndex] - 128;
-                int e = uvRow[uvIndex + 1] - 128;
-                int r = (298 * c + 409 * e + 128) >> 8;
-                int g = (298 * c - 100 * d - 208 * e + 128) >> 8;
-                int b = (298 * c + 516 * d + 128) >> 8;
-                int o = x * 4;
-                dst[o] = (byte)Math.Clamp(r, 0, 255);
-                dst[o + 1] = (byte)Math.Clamp(g, 0, 255);
-                dst[o + 2] = (byte)Math.Clamp(b, 0, 255);
-                dst[o + 3] = 255;
-            }
-        }
 
         destination.Invalidate();
         return true;

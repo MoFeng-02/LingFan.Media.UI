@@ -56,9 +56,10 @@ public class AwAuiVideoPresenterTests
         bitmap.Should().NotBeNull();
         bitmap!.IsDisposed.Should().BeFalse();
         var pixel = bitmap.GetRow(0).Slice(0, 4);
-        pixel[0].Should().Be(255);
-        pixel[1].Should().Be(255);
-        pixel[2].Should().Be(255);
+        // 未指定色域 → BT.601 Full：Y=235 直接输出 235。
+        pixel[0].Should().Be(235);
+        pixel[1].Should().Be(235);
+        pixel[2].Should().Be(235);
         pixel[3].Should().Be(255);
     }
 
@@ -90,7 +91,8 @@ public class AwAuiVideoPresenterTests
         second.IsDisposed.Should().BeTrue("被替换的位图在帧节拍开始处回收");
         third.IsDisposed.Should().BeFalse("最新发布的位图仍由 Surface 持有");
         var pixel = third.GetRow(0).Slice(0, 4);
-        pixel[0].Should().Be(128);
+        // 未指定色域 → BT.601 Full：Y=126 直接输出 126。
+        pixel[0].Should().Be(126);
         pixel[3].Should().Be(255);
     }
 

@@ -10,6 +10,9 @@
   <Folder Name="/UI/Maui/">
     <Project Path="src/Maui/LingFan.Media.UI.Maui/LingFan.Media.UI.Maui.csproj" />
   </Folder>
+  <Folder Name="/UI/Shared/">
+    <Project Path="src/Shared/LingFan.Media.UI.Shared/LingFan.Media.UI.Shared.csproj" />
+  </Folder>
   <Folder Name="/Tools/AwAUIProbe/">
     <Project Path="Tools/AwAUIProbe/Native/AwAUIProbe.csproj" />
   </Folder>
@@ -34,5 +37,6 @@
   </Folder>
   <Folder Name="/Test/">
     <Project Path="Test/LingFan.Media.UI.AwAUI.Tests/LingFan.Media.UI.AwAUI.Tests.csproj" />
+    <Project Path="Test/LingFan.Media.UI.Shared.Tests/LingFan.Media.UI.Shared.Tests.csproj" />
   </Folder>
 </Solution>

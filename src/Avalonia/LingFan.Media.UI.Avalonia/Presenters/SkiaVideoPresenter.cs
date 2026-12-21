@@ -5,6 +5,7 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using LingFan.Media.Abstractions;
+using LingFan.Media.UI.Shared;
 using Microsoft.Extensions.Logging;
 
 namespace LingFan.Media.UI.Avalonia;
@@ -27,7 +28,7 @@ namespace LingFan.Media.UI.Avalonia;
 /// Present 完成后由管线 ReturnFrame，本类绝不 Dispose 帧）。无伪异步——void 方法体内无 await。</para>
 /// <para><b>容错</b>：单帧异常（如 GPU 纹理回读失败）在 Present 内吞掉，不向上抛到管线线程打断播放；
 /// 不支持的帧格式跳过该帧。</para>
-/// <para><b>AOT 兼容</b>：sealed 类，无反射；YUV->BGRA 用预计算只读 LUT（short[]，类型初始化期构造）。</para>
+/// <para><b>AOT 兼容</b>：sealed 类，无反射；软件帧到 BGRA32 的转换由 <see cref="SoftwareFrameConverter"/> 完成。</para>
 /// </remarks>
 public sealed partial class SkiaVideoPresenter : IVideoPresenter
 {
@@ -63,6 +64,8 @@ public sealed partial class SkiaVideoPresenter : IVideoPresenter
     private int _framesPoolSkipped;
     /// <summary>因上一帧未被取走而<b>跳过转换直接丢弃</b>的帧数（省下的转换次数）。</summary>
     private int _framesSkipped;
+    /// <summary>因源像素格式或布局不受转换器支持而跳过的帧数。</summary>
+    private int _framesUnsupported;
     /// <summary><c>_pending</c> 落定的时刻，用于判定它是否已"太旧"必须刷新。</summary>
     private long _pendingTicks;
     /// <summary><c>_pending</c> 的保鲜窗口：在此窗口内未被取走则跳过本帧转换。
@@ -87,7 +90,6 @@ public sealed partial class SkiaVideoPresenter : IVideoPresenter
     public SkiaVideoPresenter(ILogger? logger = null)
     {
         _logger = logger;
-        _diagLogger = logger;
     }
 
     /// <summary>宽高比模式。</summary>

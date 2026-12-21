@@ -11,6 +11,8 @@ The package references AwAUI `0.3.0-preview.2`, the current upstream pre-release
 - `AddAwAuiVideoRenderer()` — a `MediaBuilder` extension that registers the AwAUI video renderer factory (`IVideoRendererFactory`). On Windows it selects the D3D11 hardware-frame zero-copy renderer with CPU bitmap fallback; on macOS/iOS it selects the Metal → IOSurface zero-copy renderer with CPU bitmap fallback; on Android it selects the MediaCodec AHardwareBuffer → AwAUI GLES zero-copy renderer with CPU bitmap fallback; on Linux it selects the VAAPI → Vulkan shared-surface zero-copy renderer with CPU bitmap fallback; on other platforms it selects the cross-platform CPU `AwAuiVideoPresenter`.
 - `AwAuiVideoPresenter` / `Nv12FrameConverter` — the cross-platform software-only renderer (NV12 to AwAUI `Bitmap`) used by `VideoView` on non-Windows platforms, and directly by hosts that forward frames themselves (for example HarmonyOS).
 
+CPU frame conversion follows the frame's color information: `SoftwareFrameResource.ColorInfo` wins, otherwise the outer `VideoFrame.ColorInfo` is used; when neither specifies a standard or range, conversion uses BT.601 Full. Explicit BT.601 / BT.709 / BT.2020 and Full / Limited values use their standard matrices, and subsampled chroma is upsampled bilinearly. The software fallback converts BGRA32, RGBA32, RGB24, NV12, NV21, YUV420P, YUV422P and YUV444P; planar YUV sources with a padded row stride are rejected. `Nv12FrameConverter` converts NV12 frames with the same rules.
+
 ## How to use it
 
 Configure the media services, then host the view in an AwAUI page:
