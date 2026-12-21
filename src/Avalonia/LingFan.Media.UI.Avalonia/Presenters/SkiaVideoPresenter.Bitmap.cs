@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging;
 
 namespace LingFan.Media.UI.Avalonia;
 
-// 位图与生命周期职责段（部分类，按职责拆分，编译期等价）：EnsureBitmap、YUV LUT 常量、Clear/Resize/Dispose。
+// 位图与生命周期职责段（部分类，按职责拆分，编译期等价）：EnsureBitmap、Clear/Resize/Dispose。
 public sealed partial class SkiaVideoPresenter
 {
     // 溢出诊断一次性标志（[SKIA-PRESENT] 首帧绘制）
@@ -41,13 +41,6 @@ public sealed partial class SkiaVideoPresenter
                 format);
         }
     }
-
-    // YUV -> BGRA 转换（BT.601 全范围 JFIF 矩阵，预计算 LUT）
-
-    private static readonly short[] Rv = BuildYuvLut(d => (float)Bt601FullRange.Rv * d);
-    private static readonly short[] Gu = BuildYuvLut(d => (float)-Bt601FullRange.Gu * d);
-    private static readonly short[] Gv = BuildYuvLut(d => (float)-Bt601FullRange.Gv * d);
-    private static readonly short[] Bu = BuildYuvLut(d => (float)Bt601FullRange.Bu * d);
 
     /// <inheritdoc/>
     public void Clear()

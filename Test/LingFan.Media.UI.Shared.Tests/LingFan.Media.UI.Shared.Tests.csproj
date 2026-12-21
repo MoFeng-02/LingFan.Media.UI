@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- LingFan.Media.UI.Shared 的单元测试工程：纯托管、无 UI 框架引用，三平台 CI 可直接运行。 -->
+  <PropertyGroup>
+    <!-- MTP（Microsoft.Testing.Platform）要求测试工程是可执行程序 -->
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3.mtp-v2" />
+    <PackageReference Include="AwesomeAssertions" />
+    <PackageReference Include="coverlet.MTP" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Shared\LingFan.Media.UI.Shared\LingFan.Media.UI.Shared.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+</Project>

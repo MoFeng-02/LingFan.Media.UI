@@ -38,8 +38,6 @@ public sealed partial class SkiaVideoPresenter
     private long _renderGapTicks;
     private long _lastRenderTs;
     private const int RenderLogInterval = 30;
-    private static bool _diagOnce;
-    private static ILogger? _diagLogger;
     /// <summary>首帧渲染输出 BGRA 统计一次性标志（验证 YUV->BGRA 转换结果）。</summary>
     private static bool _renderDiagLogged;
     private readonly ILogger? _logger;

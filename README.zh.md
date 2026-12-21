@@ -31,6 +31,7 @@ LingFan.Media.UI.*  →  LingFan.Media.*（核心 NuGet 包）
 
 | 包 | 目标框架 | 提供什么 |
 | --- | --- | --- |
+| `LingFan.Media.UI.Shared` | `net10.0` | 宿主无关的集成内核：软件帧 CPU 转换（统一像素格式、色域矩阵与双线性色度上采样）；被各宿主包传递引用 |
 | `LingFan.Media.UI.Avalonia` | `net10.0` | Avalonia 的 `VideoView`、配套控件（`MediaControl`、`AudioVisualizer`、进度/音量控件）、Skia CPU 呈现器与 Composition GPU 呈现器 |
 | `LingFan.Media.UI.Avalonia.Android` | `net10.0-android` | `UseLingFanMediaAndroidVulkan()`——让 Avalonia 合成器与视频管线共用一个 Android Vulkan 设备 |
 | `LingFan.Media.UI.AwAUI` | `net10.0` | AwAUI 的 `VideoView`、渲染桥接与各平台零拷贝呈现（D3D11、Metal、Android AHardwareBuffer → GLES、Vulkan 共享表面）及 CPU 回退；依赖 AwAUI `0.3.0-preview.2` |
@@ -83,6 +84,7 @@ dotnet pack   nuget.slnx -c Release --no-build   -p:UseLocalMediaProjects=false
 
 ```text
 src/
+  Shared/LingFan.Media.UI.Shared/              宿主无关的集成内核（软件帧 CPU 转换）
   Avalonia/LingFan.Media.UI.Avalonia/          Avalonia 宿主层
   Avalonia/LingFan.Media.UI.Avalonia.Android/  Android Vulkan 引导桥
   AwAUI/LingFan.Media.UI.AwAUI/                AwAUI 宿主层
@@ -94,8 +96,9 @@ Tools/
   MauiTools/            LingFan.Media.MauiProbe（MAUI 探针）
 Test/
   LingFan.Media.UI.AwAUI.Tests/                 单元测试（放仓库根目录，不在 src/ 下）
+  LingFan.Media.UI.Shared.Tests/                单元测试（宿主无关的帧转换）
 LingFan.Media.UI.slnx                           完整解决方案：库 + 探针 + 测试
-nuget.slnx                                      发布打包面：仅 4 个 UI 包
+nuget.slnx                                      发布打包面：仅 5 个 UI 包
 Directory.Build.props / Directory.Build.targets / Directory.Packages.props / global.json
 Targets/                                        共享注释/质量门禁、AOT 工具链钉版、OpenHarmony AOT 链接
 ```
@@ -108,6 +111,7 @@ Targets/                                        共享注释/质量门禁、AOT 
 
 ```powershell
 # 单元测试（CI 三平台；枚举全部 Test/*.Tests 工程）
+dotnet test --project Test/LingFan.Media.UI.Shared.Tests/LingFan.Media.UI.Shared.Tests.csproj --no-progress
 dotnet test --project Test/LingFan.Media.UI.AwAUI.Tests/LingFan.Media.UI.AwAUI.Tests.csproj --no-progress
 
 # 用本地 LingFan.Media 源码构建全部包（开发默认）
@@ -149,6 +153,6 @@ CI 工作流：
 ## 文档与许可
 
 - 媒体核心：[LingFan.Media README](https://github.com/MoFeng-02/LingFan.Media/blob/main/README.zh.md) · [架构总览](https://github.com/MoFeng-02/LingFan.Media/blob/main/docs/zh/guide/architecture.md)
-- UI 用法细节：本仓各包的 `Docs/README.md`（`src/Avalonia/.../Docs/README.md`、`src/AwAUI/.../Docs/README.md`、`src/Maui/.../Docs/README.md`）
+- UI 用法细节：本仓各包的 `Docs/README.md`（`src/Shared/.../Docs/README.md`、`src/Avalonia/.../Docs/README.md`、`src/AwAUI/.../Docs/README.md`、`src/Maui/.../Docs/README.md`）
 
 自有代码基于 **Apache License 2.0** 授权——见 [LICENSE](./LICENSE)。第三方组件及其义务（Avalonia、.NET MAUI、AwAUI、Microsoft.Extensions.* 等）列在 [THIRD_PARTY_NOTICES.zh.md](./THIRD_PARTY_NOTICES.zh.md)（英文：[THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)）。

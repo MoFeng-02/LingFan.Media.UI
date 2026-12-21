@@ -115,6 +115,7 @@ public sealed partial class SkiaVideoPresenter
                     int overwritten;
                     int skipped;
                     int poolSkipped;
+                    int unsupported;
                     lock (_gate)
                     {
                         freeDepth = _free.Count;
@@ -124,11 +125,14 @@ public sealed partial class SkiaVideoPresenter
                         _framesSkipped = 0;
                         poolSkipped = _framesPoolSkipped;
                         _framesPoolSkipped = 0;
+                        unsupported = _framesUnsupported;
+                        _framesUnsupported = 0;
                     }
                     _logger?.LogInformation(
                         "[SKIA-UPLOAD] 位图 Lock+拷贝性能: 样本={N} 平均={AvgMs:F2}ms/帧 尺寸={W}x{H} " +
-                        "缓冲池自由={Free} 未渲染被顶掉={Ovr} 跳过转换={Skip} 池空在途跳帧={PoolSkip}（后三者>0 即渲染线程落后于管线）",
-                        _uploadSamples, avgMs, sw, sh, freeDepth, overwritten, skipped, poolSkipped);
+                        "缓冲池自由={Free} 未渲染被顶掉={Ovr} 跳过转换={Skip} 池空在途跳帧={PoolSkip} 不支持格式={Unsupported}" +
+                        "（Ovr/Skip/PoolSkip>0 即渲染线程落后于管线；Unsupported>0 表示源格式或布局被转换器拒绝）",
+                        _uploadSamples, avgMs, sw, sh, freeDepth, overwritten, skipped, poolSkipped, unsupported);
                     _uploadSamples = 0;
                     _uploadMs = 0;
                 }

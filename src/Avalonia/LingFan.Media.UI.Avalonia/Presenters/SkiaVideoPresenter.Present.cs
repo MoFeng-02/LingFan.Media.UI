@@ -5,6 +5,7 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using LingFan.Media.Abstractions;
+using LingFan.Media.UI.Shared;
 using Microsoft.Extensions.Logging;
 
 namespace LingFan.Media.UI.Avalonia;
@@ -60,26 +61,16 @@ public sealed partial class SkiaVideoPresenter
                     byte[] buf = RentBuffer(w * h * 4);
                     double rentMs = Stopwatch.GetElapsedTime(rentStart).TotalMilliseconds;
                     long convStart = Stopwatch.GetTimestamp();
-                    unsafe
+                    if (!SoftwareFrameConverter.TryConvert(
+                            sw, buf.AsSpan(), w * 4, LingFan.Media.Abstractions.PixelFormat.BGRA32))
                     {
-                        fixed (byte* p = buf)
-                        {
-                            IntPtr dest = (IntPtr)p;
-                            int destStride = w * 4; // staging 始终紧凑 BGRA
-                            switch (sw.Format)
-                            {
-                                case LingFan.Media.Abstractions.PixelFormat.BGRA32:
-                                case LingFan.Media.Abstractions.PixelFormat.RGBA32:
-                                    WriteBgra(sw.Data.Span, w, h, sw.Stride, dest, destStride);
-                                    break;
-                                case LingFan.Media.Abstractions.PixelFormat.RGB24:
-                                    WriteRgb24ToBgra(sw, dest, destStride);
-                                    break;
-                                default:
-                                    WriteYuvToBgra(sw, dest, destStride);
-                                    break;
-                            }
-                        }
+                        // 不支持的源格式或布局：归还缓冲并跳过本帧，不覆盖已转换好的待渲染帧。
+                        _framesUnsupported++;
+                        _logger?.LogWarning(
+                            "SkiaVideoPresenter 收到不支持的软件帧像素格式或布局 {Format}（{W}x{H}，stride={Stride}），跳过该帧。",
+                            sw.Format, w, h, sw.Stride);
+                        ReturnBuffer(buf);
+                        return;
                     }
 
                     if (fpOn)
