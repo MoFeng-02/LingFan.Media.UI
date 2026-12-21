@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+		<IsPackable>true</IsPackable>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Avalonia" />
+		<!-- GPU 直绘路径需要 ISkiaSharpApiLeaseFeature（public, [Unstable]）。
+		     SkiaSharp 经此包传递引用（3.119.4，与 Avalonia.Skia nuspec 依赖精确一致），
+		     本工程绝不单独 PackageReference SkiaSharp，避免版本分叉。 -->
+		<PackageReference Include="Avalonia.Skia" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="$(LingFanMediaRoot)src/Infrastructure/LingFan.Media.Abstractions/LingFan.Media.Abstractions.csproj" Condition="'$(UseLocalMediaProjects)' == 'true'" />
+		<PackageReference Include="LingFan.Media.Abstractions" Condition="'$(UseLocalMediaProjects)' != 'true'" />
+		<ProjectReference Include="$(LingFanMediaRoot)src/GPUShare/LingFan.Media.GPUShare.Android/LingFan.Media.GPUShare.Android.csproj" Condition="'$(UseLocalMediaProjects)' == 'true'" />
+		<PackageReference Include="LingFan.Media.GPUShare.Android" Condition="'$(UseLocalMediaProjects)' != 'true'" />
+		<ProjectReference Include="$(LingFanMediaRoot)src/Infrastructure/LingFan.Media.Composition/LingFan.Media.Composition.csproj" Condition="'$(UseLocalMediaProjects)' == 'true'" />
+		<PackageReference Include="LingFan.Media.Composition" Condition="'$(UseLocalMediaProjects)' != 'true'" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<AvaloniaXaml Include="Assets\**\*.axaml" />
+	</ItemGroup>
+
+</Project>

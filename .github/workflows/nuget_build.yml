@@ -1,0 +1,205 @@
+# NuGet Build & Publish workflow for LingFan.Media.UI
+
+name: NuGet Build & Publish
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Pack only (skip publish to NuGet.org)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write # 创建 GitHub Release 并上传 release assets 需要写权限
+  id-token: write
+  packages: write
+
+concurrency:
+  group: nuget-publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Pack & Publish NuGet packages
+    runs-on: windows-latest
+    environment: production
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Install platform workloads
+        # nuget.slnx 含 net10.0-android 工程（UI.Avalonia.Android）与 MAUI 控件库
+        # （maui-windows + maui-android）。runner 镜像不保证预装，显式安装避免 NETSDK1147。
+        run: dotnet workload install android maui-windows maui-android --skip-manifest-update
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          # 纳入所有影响依赖的配置文件，确保修改后缓存自动失效
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj', '**/Directory.Build.props', '**/Directory.Packages.props', '**/nuget.config') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+
+      - name: Resolve package version
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME.StartsWith('v')) {
+            $version = $env:GITHUB_REF_NAME.Substring(1)
+          } else {
+            $version = "0.0.0-ci.$($env:GITHUB_RUN_NUMBER)"
+          }
+          "PACKAGE_VERSION=$version" >> $env:GITHUB_ENV
+          Write-Host "Resolved PACKAGE_VERSION=$version"
+
+          # 提取纯数字版本（去掉 -alpha/-beta/-rc 等预发布后缀）
+          # 专门用于 AssemblyVersion / FileVersion，解决 CS7034/CS7035 编译错误
+          $cleanVersion = $version -replace '-.*$', ''
+          # 补全为 主.次.生成.修订 四段格式，不足补 .0
+          $parts = $cleanVersion.Split('.')
+          while ($parts.Count -lt 4) {
+            $cleanVersion += '.0'
+            $parts = $cleanVersion.Split('.')
+          }
+          "ASSEMBLY_VERSION=$cleanVersion" >> $env:GITHUB_ENV
+          Write-Host "Resolved ASSEMBLY_VERSION=$cleanVersion"
+
+      # 发布流水线始终用固定版本的 LingFan.Media.* NuGet 包作为媒体核心依赖；
+      # 显式关闭本地源码工程引用（开发者本地有同级 LingFan.Media 仓时默认走源码引用）。
+      - name: Restore
+        run: dotnet restore nuget.slnx -p:EnableAndroidTargets=true -p:UseLocalMediaProjects=false
+
+      - name: Build
+        run: >-
+          dotnet build nuget.slnx -c Release --no-restore
+          -p:EnableAndroidTargets=true
+          -p:UseLocalMediaProjects=false
+          -p:Version=${{ env.PACKAGE_VERSION }}
+          -p:InformationalVersion=${{ env.PACKAGE_VERSION }}
+          -p:AssemblyVersion=${{ env.ASSEMBLY_VERSION }}
+          -p:FileVersion=${{ env.ASSEMBLY_VERSION }}
+          -p:ContinuousIntegrationBuild=true
+          -p:Deterministic=true
+
+      - name: Pack
+        run: >-
+          dotnet pack nuget.slnx -c Release --no-build --no-restore
+          -o ./artifacts
+          -p:EnableAndroidTargets=true
+          -p:UseLocalMediaProjects=false
+          -p:Version=${{ env.PACKAGE_VERSION }}
+          -p:PackageVersion=${{ env.PACKAGE_VERSION }}
+
+      - name: List packed packages
+        shell: pwsh
+        run: |
+          Get-ChildItem ./artifacts -Filter '*.nupkg' |
+            Select-Object Name, Length |
+            Format-Table -AutoSize
+
+      - name: NuGet login (OIDC → temp API key)
+        id: login
+        # 受信任发布：用 GitHub OIDC token 向 nuget.org 换一次性临时 key（约 1h 有效）。
+        # 须在本仓库 Secrets 配置 NUGET_USER = 你的 nuget.org 用户名（profile name，非邮箱），
+        # 且该用户名下已建好匹配本仓库/工作流/环境的 Trusted Publishing 策略。
+        # 仅真正发布时才执行：dry_run 也走发布条件，避免只打包验证却因缺 NUGET_USER 失败。
+        if: |
+          (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) ||
+          (github.event_name == 'workflow_dispatch' && !inputs.dry_run)
+        uses: NuGet/login@v1
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      - name: Publish to NuGet.org (OIDC trusted publishing)
+        # 修复发布条件：Tag 推送自动发布；手动触发时 dry_run=false 可执行发布
+        if: |
+          (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) ||
+          (github.event_name == 'workflow_dispatch' && !inputs.dry_run)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $pkgs = Get-ChildItem ./artifacts -Filter '*.nupkg' -File
+          if (-not $pkgs) {
+            Write-Error "No .nupkg files found under ./artifacts"
+            exit 1
+          }
+          foreach ($pkg in $pkgs) {
+            Write-Host "Pushing $($pkg.Name) ($([math]::Round($pkg.Length/1KB, 1)) KB) ..."
+            dotnet nuget push $pkg.FullName `
+              --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" `
+              --skip-duplicate `
+              --no-symbols `
+              --source https://api.nuget.org/v3/index.json
+            # 显式检查推送退出码，失败立即终止，杜绝静默失败
+            if ($LASTEXITCODE -ne 0) {
+              Write-Error "Failed to push package: $($pkg.Name)"
+              exit $LASTEXITCODE
+            }
+          }
+
+      - name: Publish to GitHub Packages (NuGet)
+        # 同一批 nupkg 同时推到 GitHub Packages，使仓库 “Packages” 页自动列出。
+        # 鉴权用 GITHUB_TOKEN（自动注入），需上方 permissions 含 packages: write。
+        if: |
+          (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) ||
+          (github.event_name == 'workflow_dispatch' && !inputs.dry_run)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $pkgs = Get-ChildItem ./artifacts -Filter '*.nupkg' -File
+          if (-not $pkgs) {
+            Write-Error "No .nupkg files found under ./artifacts"
+            exit 1
+          }
+          $ghSource = "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json"
+          foreach ($pkg in $pkgs) {
+            Write-Host "Pushing $($pkg.Name) to GitHub Packages ($([math]::Round($pkg.Length/1KB, 1)) KB) ..."
+            dotnet nuget push $pkg.FullName `
+              --api-key "${{ secrets.GITHUB_TOKEN }}" `
+              --skip-duplicate `
+              --no-symbols `
+              --source $ghSource
+            if ($LASTEXITCODE -ne 0) {
+              Write-Error "Failed to push package to GitHub Packages: $($pkg.Name)"
+              exit $LASTEXITCODE
+            }
+          }
+
+      - name: Create GitHub Release with NuGet assets
+        # 仅 tag 推送时创建 Release 并把所有 nupkg 挂为 release assets。
+        # 手动 workflow_dispatch 不创建 Release，避免 CI 版本污染 Releases 页。
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = "${{ github.ref_name }}"
+          $version = $tag.Substring(1)
+          $assets = (Get-ChildItem ./artifacts -Filter '*.nupkg' -File).FullName
+          if (-not $assets) {
+            Write-Error "No .nupkg files found under ./artifacts"
+            exit 1
+          }
+          Write-Host "Creating release $tag with $($assets.Count) NuGet asset(s) ..."
+          # --generate-notes 会自动生成基于 commits 的 release notes
+          $prereleaseFlag = @()
+          if ($version -match '-') { $prereleaseFlag = @('--prerelease') }
+          gh release create $tag `
+            --title "LingFan.Media.UI $version" `
+            --generate-notes `
+            --verify-tag `
+            @prereleaseFlag `
+            @assets

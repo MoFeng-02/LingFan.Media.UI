@@ -1,0 +1,106 @@
+<Project>
+
+  <!-- 中央包管理：本仓 NuGet 包版本的唯一真源。
+       csproj 的 PackageReference 只写 Include 不写 Version，新增包或改版本只改本文件。
+       按 TFM 等条件引用仍写在 csproj 的 Condition 里，本文件只管版本。 -->
+
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <!-- 传递钉住：把直接依赖的传递依赖也钉到中央版本，消除各工程解析出不同传递版本。 -->
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
+
+  <ItemGroup Label="Microsoft.Extensions（宿主基础设施，全仓统一）">
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Http" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Logging" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Console" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Debug" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Options" Version="11.0.1" />
+    <!-- STJ 须钉在已修复 CVE 的版本：Directory.Build.props 会注入顶层直接引用覆盖传递版本。 -->
+    <PackageVersion Include="System.Text.Json" Version="11.0.1" />
+  </ItemGroup>
+
+  <ItemGroup Label="测试栈">
+    <PackageVersion Include="xunit.v3.mtp-v2" Version="4.0.4" />
+    <PackageVersion Include="AwesomeAssertions" Version="9.6.0" />
+    <PackageVersion Include="NSubstitute" Version="6.2.0" />
+    <PackageVersion Include="coverlet.MTP" Version="10.1.1" />
+  </ItemGroup>
+
+  <ItemGroup Label="Avalonia 宿主（UI 层与探针家族共用，家族包保持同版）">
+    <PackageVersion Include="Avalonia" Version="12.2.2" />
+    <PackageVersion Include="Avalonia.Skia" Version="12.2.2" />
+    <PackageVersion Include="Avalonia.Android" Version="12.2.2" />
+    <PackageVersion Include="Avalonia.Desktop" Version="12.2.2" />
+    <PackageVersion Include="Avalonia.Fonts.Inter" Version="12.2.2" />
+    <PackageVersion Include="Avalonia.Themes.Fluent" Version="12.2.2" />
+    <PackageVersion Include="Avalonia.X11" Version="12.2.2" />
+    <PackageVersion Include="Avalonia.iOS" Version="12.2.2" />
+    <PackageVersion Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3" />
+  </ItemGroup>
+
+  <ItemGroup Label="MAUI">
+    <!-- MauiProbe 与 Maui 控件库经 $(MauiVersion) 引用（工作负载注入），
+         中央声明用同一变量保持单一来源；工作负载未装时该变量为空不影响其余工程。 -->
+    <PackageVersion Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+    <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+
+  <ItemGroup Label="探针与工具">
+    <PackageVersion Include="VideoLAN.LibVLC.Windows" Version="3.0.24" />
+  </ItemGroup>
+
+  <ItemGroup Label="Android">
+    <PackageVersion Include="Xamarin.AndroidX.Core.SplashScreen" Version="1.0.1.17" />
+  </ItemGroup>
+
+  <ItemGroup Label="AwAUI">
+    <PackageVersion Include="AwAUI" Version="0.3.0-preview.2" />
+    <PackageVersion Include="AwAUI.Android" Version="0.3.0-preview.2" />
+    <PackageVersion Include="AwAUI.Desktop" Version="0.3.0-preview.2" />
+    <PackageVersion Include="AwAUI.Desktop.Linux" Version="0.3.0-preview.2" />
+    <PackageVersion Include="AwAUI.Desktop.macOS" Version="0.3.0-preview.2" />
+    <PackageVersion Include="AwAUI.Desktop.Windows" Version="0.3.0-preview.2" />
+    <PackageVersion Include="AwAUI.HarmonyOS" Version="0.3.0-preview.2" />
+    <PackageVersion Include="AwAUI.iOS" Version="0.3.0-preview.2" />
+    <PackageVersion Include="AwAUI.Markup" Version="0.3.0-preview.2" />
+    <PackageVersion Include="AwAUI.Rhi.Metal" Version="0.3.0-preview.2" />
+    <PackageVersion Include="AwAUI.Rhi.Gles" Version="0.3.0-preview.2" />
+    <PackageVersion Include="AwAUI.Render" Version="0.3.0-preview.2" />
+  </ItemGroup>
+
+  <ItemGroup Label="LingFan.Media 核心（发布期依赖版本；开发期 UseLocalMediaProjects=true 时以下包不参与引用）">
+    <PackageVersion Include="LingFan.Media.Abstractions" Version="$(LingFanMediaVersion)" />
+    <PackageVersion Include="LingFan.Media.Apple.Shared" Version="$(LingFanMediaVersion)" />
+    <PackageVersion Include="LingFan.Media.Backends.Apple" Version="$(LingFanMediaVersion)" />
+    <PackageVersion Include="LingFan.Media.Backends.FFmpeg" Version="$(LingFanMediaVersion)" />
+    <PackageVersion Include="LingFan.Media.Backends.MediaCodec" Version="$(LingFanMediaVersion)" />
+    <PackageVersion Include="LingFan.Media.Backends.MediaFoundation" Version="$(LingFanMediaVersion)" />
+    <PackageVersion Include="LingFan.Media.Backends.OpenHarmony" Version="$(LingFanMediaVersion)" />
+    <PackageVersion Include="LingFan.Media.Backends.VLCNative" Version="$(LingFanMediaVersion)" />
+    <PackageVersion Include="LingFan.Media.Composition" Version="$(LingFanMediaVersion)" />
+    <PackageVersion Include="LingFan.Media.Consumers" Version="$(LingFanMediaVersion)" />
+    <PackageVersion Include="LingFan.Media.Extensions" Version="$(LingFanMediaVersion)" />
+    <PackageVersion Include="LingFan.Media.GPUShare.Android" Version="$(LingFanMediaVersion)" />
+    <PackageVersion Include="LingFan.Media.GPUShare.D3D11" Version="$(LingFanMediaVersion)" />
+    <PackageVersion Include="LingFan.Media.GPUShare.Vulkan" Version="$(LingFanMediaVersion)" />
+    <PackageVersion Include="LingFan.Media.Outputs.AvAudioEngine" Version="$(LingFanMediaVersion)" />
+    <PackageVersion Include="LingFan.Media.Outputs.CoreAudio" Version="$(LingFanMediaVersion)" />
+    <PackageVersion Include="LingFan.Media.Outputs.OHAudio" Version="$(LingFanMediaVersion)" />
+    <PackageVersion Include="LingFan.Media.Outputs.OpenAL" Version="$(LingFanMediaVersion)" />
+    <PackageVersion Include="LingFan.Media.Outputs.OpenSles" Version="$(LingFanMediaVersion)" />
+    <PackageVersion Include="LingFan.Media.Outputs.Wasapi" Version="$(LingFanMediaVersion)" />
+    <PackageVersion Include="LingFan.Media.Platforms.Android" Version="$(LingFanMediaVersion)" />
+    <PackageVersion Include="LingFan.Media.Platforms.Linux" Version="$(LingFanMediaVersion)" />
+    <PackageVersion Include="LingFan.Media.Renderers.D3D11" Version="$(LingFanMediaVersion)" />
+    <PackageVersion Include="LingFan.Media.Renderers.Metal" Version="$(LingFanMediaVersion)" />
+    <PackageVersion Include="LingFan.Media.Renderers.OpenGL" Version="$(LingFanMediaVersion)" />
+    <PackageVersion Include="LingFan.Media.Renderers.OpenGLES" Version="$(LingFanMediaVersion)" />
+    <PackageVersion Include="LingFan.Media.Renderers.Vulkan" Version="$(LingFanMediaVersion)" />
+    <PackageVersion Include="LingFan.Media.Sources" Version="$(LingFanMediaVersion)" />
+  </ItemGroup>
+
+</Project>

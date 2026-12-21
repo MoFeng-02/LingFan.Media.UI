@@ -1,0 +1,31 @@
+# .NET build output
+bin/
+obj/
+artifacts/
+TestResults/
+*.nupkg
+*.snupkg
+
+# IDE / user state
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Probe sample media: local only, never committed (see README and probe docs)
+/Resources/Video/*
+!/Resources/Video/README.md
+
+# AwAUI probe: HarmonyOS HAP build outputs and NativeAOT staging
+/src/Tools/AwAUIProbe/App/entry/libs/
+/src/Tools/AwAUIProbe/App/entry/build/
+/src/Tools/AwAUIProbe/App/entry/.cxx/
+/src/Tools/AwAUIProbe/App/entry/oh_modules/
+/src/Tools/AwAUIProbe/App/build/
+/src/Tools/AwAUIProbe/App/.hvigor/
+/src/Tools/AwAUIProbe/App/oh_modules/
+/src/Tools/AwAUIProbe/App/oh-package-lock.json5
+/src/Tools/AwAUIProbe/App/entry/oh-package-lock.json5
+/src/Tools/AwAUIProbe/App/entry/src/main/resources/rawfile/

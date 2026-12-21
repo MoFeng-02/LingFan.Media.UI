@@ -1,0 +1,108 @@
+name: Unit Tests
+
+# 测试闸门：在 Linux / Windows / macOS 三平台跑仓库根目录 Test/ 下全部测试工程。
+#
+# 测试工程只覆盖 UI 集成库的纯托管逻辑（NV12→RGBA 位图转换、AwAuiVideoPresenter 发布/延迟释放等）。
+# 真 GPU / 声卡 / 窗口 / 硬解 / 零拷贝归 src/Tools/ 下的探针验证，不在本闸门重复，也不以 mock 冒充。
+#
+# 为什么不用 `dotnet test --solution LingFan.Media.UI.slnx`：该解决方案含 Android / MAUI / iOS
+# 工程，需要相应平台工作负载，而闸门不该为了跑纯托管测试去装几个 GB 的 UI 工作负载。
+# 测试工程按目录枚举逐个 `--project` 调用，Test/ 目录是唯一真源。
+#
+# 为什么不直接传单个工程：新增测试工程时只要以 .Tests 结尾放在 Test/ 下就会被自动纳入。
+# 这里不跑 FFmpeg / OpenGL 原生集成：那些属于媒体核心仓 LingFan.Media 的测试闸门。
+#
+# 依赖模式：CI 检出目录无同级 LingFan.Media 源码时，Directory.Build.props 默认令
+# UseLocalMediaProjects=false，测试自动引用 Directory.Packages.props 中固定版本的
+# LingFan.Media.* NuGet 包；本地有同级源码仓时默认走源码引用，二者由同一开关切换。
+
+on:
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'Test/**'
+      - 'global.json'
+      - 'Directory.Build.props'
+      - 'Directory.Build.targets'
+      - 'Directory.Packages.props'
+      - '.github/workflows/test.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'Test/**'
+      - 'global.json'
+      - 'Directory.Build.props'
+      - 'Directory.Build.targets'
+      - 'Directory.Packages.props'
+      - '.github/workflows/test.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Unit tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    # 按 OS 独立并发组：同一分支重复推送只取消该平台的上一次运行，不误伤其余平台。
+    concurrency:
+      group: unit-tests-${{ github.ref }}-${{ matrix.os }}
+      cancel-in-progress: true
+    strategy:
+      # 任一平台失败不取消其余平台：三平台的红绿各自独立可见，便于定位平台专属问题。
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj', '**/Directory.Build.props', '**/Directory.Packages.props', '**/nuget.config') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+
+      - name: Run unit tests
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          # 测试工程一律以 .Tests 结尾；共用替身库不参与。测试目录位于仓库根目录 Test/。
+          $projects = Get-ChildItem -Path 'Test' -Directory -ErrorAction SilentlyContinue |
+            Where-Object { $_.Name -like '*.Tests' } |
+            ForEach-Object { Join-Path $_.FullName ($_.Name + '.csproj') } |
+            Where-Object { Test-Path $_ } |
+            Sort-Object
+
+          if (-not $projects) {
+            Write-Error 'Test 下没有找到任何 .Tests 工程。'
+            exit 1
+          }
+
+          Write-Host "将运行 $($projects.Count) 个测试工程："
+          $projects | ForEach-Object { Write-Host "  $_" }
+
+          # 逐个工程跑。MTP（Microsoft.Testing.Platform）的 --project 只接受单个参数，
+          # 因此不能一次传多个；任一工程失败立即终止，避免后半段的红被前一段的绿掩盖。
+          foreach ($project in $projects) {
+            Write-Host "::group::$project"
+            dotnet test --project $project --no-progress
+            $code = $LASTEXITCODE
+            Write-Host "::endgroup::"
+            if ($code -ne 0) {
+              Write-Error "测试工程失败（退出码 $code）：$project"
+              exit $code
+            }
+          }
+
+          Write-Host '全部测试工程通过。'
