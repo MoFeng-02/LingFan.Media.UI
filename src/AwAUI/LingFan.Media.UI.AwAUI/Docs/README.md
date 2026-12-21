@@ -80,7 +80,7 @@ The internal `GpuViewport` is sized and styled by CSS on the optional class (for
 
 #### HarmonyOS / OpenHarmony
 
-There is no platform-specific renderer for OpenHarmony: the OpenHarmony backend currently delivers CPU software frames in NV12 and has no GPU zero-copy path, so presentation uses the cross-platform `AwAuiVideoPresenter`. The `src/Tools/AwAUIProbe` NativeAOT shared library and its ArkTS `XComponent` HAP host show the wiring: `AwAUI.HarmonyOS` and `AwAUI.Rhi.Gles` host a `GpuViewport` whose `Surface` is the presenter's surface, and the player's `VideoFrameAvailable` callback calls `AwAuiVideoPresenter.TryPresent` directly. That probe uses the DevEco/hvigor toolchain rather than the `AwAUITools` hosts and has been run on the x86_64 emulator only.
+There is no platform-specific renderer for OpenHarmony: the OpenHarmony backend currently delivers CPU software frames in NV12 and has no GPU zero-copy path, so presentation uses the cross-platform `AwAuiVideoPresenter`. The `Tools/AwAUIProbe` NativeAOT shared library and its ArkTS `XComponent` HAP host show the wiring: `AwAUI.HarmonyOS` and `AwAUI.Rhi.Gles` host a `GpuViewport` whose `Surface` is the presenter's surface, and the player's `VideoFrameAvailable` callback calls `AwAuiVideoPresenter.TryPresent` directly. That probe uses the DevEco/hvigor toolchain rather than the `AwAUITools` hosts and has been run on the x86_64 emulator only.
 
 ### Direct frame forwarding
 

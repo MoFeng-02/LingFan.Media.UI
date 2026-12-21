@@ -3,7 +3,7 @@ name: Unit Tests
 # 测试闸门：在 Linux / Windows / macOS 三平台跑仓库根目录 Test/ 下全部测试工程。
 #
 # 测试工程只覆盖 UI 集成库的纯托管逻辑（NV12→RGBA 位图转换、AwAuiVideoPresenter 发布/延迟释放等）。
-# 真 GPU / 声卡 / 窗口 / 硬解 / 零拷贝归 src/Tools/ 下的探针验证，不在本闸门重复，也不以 mock 冒充。
+# 真 GPU / 声卡 / 窗口 / 硬解 / 零拷贝归 Tools/ 下的探针验证，不在本闸门重复，也不以 mock 冒充。
 #
 # 为什么不用 `dotnet test --solution LingFan.Media.UI.slnx`：该解决方案含 Android / MAUI / iOS
 # 工程，需要相应平台工作负载，而闸门不该为了跑纯托管测试去装几个 GB 的 UI 工作负载。
