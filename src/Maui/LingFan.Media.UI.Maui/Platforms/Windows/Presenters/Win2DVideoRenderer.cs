@@ -84,7 +84,7 @@ public sealed partial class Win2DVideoRenderer : IVideoRenderer, IRendererHealth
     /// 其它宿主一律抛 <see cref="NotSupportedException"/>——契约要求平台不支持必须显式拒绝，
     /// 让控件回退到下一个渲染器。</para>
     /// <para><b>必须已有平台画布</b>：控件在平台视图就绪前不会调用本方法（见
-    /// <c>VideoView.EnsurePresenter</c> 的前置判空），因此走到这里画布必然存在。</para>
+    /// <c>VideoView.EnsureRenderer</c> 的前置判空），因此走到这里画布必然存在。</para>
     /// </remarks>
     public void Attach(IRenderTarget target)
     {

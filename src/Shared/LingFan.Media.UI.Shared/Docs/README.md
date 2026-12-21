@@ -1,11 +1,14 @@
 # LingFan.Media.UI.Shared
 
-Host-agnostic integration core shared by the LingFan.Media UI hosts. It has no UI framework dependency and no platform-specific code; the host packages reference it transitively.
+Host-agnostic integration core shared by the LingFan.Media UI hosts. It has no UI framework dependency and no platform-specific code; the host packages reference it transitively. It provides CPU software frame conversion and the player/renderer binding coordinator used by the video views.
 
 ## What it provides
 
 - `SoftwareFrameConverter` — converts a CPU `SoftwareFrameResource` to 32-bit packed pixels (`BGRA32` or `RGBA32`) in a caller-provided buffer. It does not allocate, scale, rotate, crop or composite, and it never takes ownership of the frame.
 - `IFramePixelBuffer` — a row-oriented destination abstraction for hosts that write into a bitmap; hosts that own a contiguous buffer use the `Span<byte>` overload directly.
+- `VideoViewBinder` — owns the binding between a view's `IMediaPlayer` and `IVideoRenderer`: player event subscriptions, loading-state mapping, the renderer fallback chain, renderer health handling and pipeline-thread frame forwarding.
+- `IVideoViewBinderHost` — the minimal hooks a view implements: render target, presentation gate, UI-thread dispatch, loading and renderer-change notifications, frame-presented notification and subtitle forwarding.
+- `VideoViewBinderOptions` — resolution order, renderer filter, fallback factory and health tracking.
 
 ## Supported formats
 
@@ -67,3 +70,35 @@ internal sealed class BitmapPixelBuffer(Bitmap bitmap) : IFramePixelBuffer
 
 bool converted = SoftwareFrameConverter.TryConvert(softwareFrame, new BitmapPixelBuffer(bitmap));
 ```
+
+## Renderer binding
+
+`VideoViewBinder` coordinates the player and renderer lifecycle for a view. The view implements `IVideoViewBinderHost` and configures the binder once:
+
+```csharp
+var binder = new VideoViewBinder(
+    host: this,
+    options: new VideoViewBinderOptions
+    {
+        ResolutionOrder = RendererResolutionOrder.RegistrationOrder,
+        RendererFilter = renderer => renderer is IMyRenderer,          // optional
+        IsFallbackFactory = factory => factory is MyFallbackFactory,   // optional
+        FallbackFactory = () => new MyFallbackFactory(),               // optional
+        TrackHealth = true,
+    },
+    logger: logger,
+    services: services);
+
+binder.SetPlayer(player);
+binder.EnsureRenderer();
+binder.RefreshFrameSubscription(); // after CanPresent changes
+```
+
+- **Resolution**: registered `IVideoRendererFactory` instances are tried in registration order, or in reverse when configured. `IsFallbackFactory` matches are removed from the DI candidates, a `RendererType` preference moves the first matching DI factory to the front (matched by `factory.GetType().Name.Contains(preferred.Name)`), and `FallbackFactory` is always appended last. A candidate rejected by `RendererFilter` is not attached, disposed or blacklisted. A candidate whose `Create` or `Attach` throws is cleaned up with best-effort `Detach` + `Dispose` and the next candidate is tried.
+- **Health**: with `TrackHealth`, a renderer implementing `IRendererHealth` is watched. An `Unhealthy` signal is posted through `host.Post`, blacklists the factory type of the current renderer and rebuilds the chain. Events from a renderer that is no longer current are ignored.
+- **Player**: `SetPlayer` is idempotent; it unsubscribes the previous player and subscribes the new one. The initial loading state is `player.Session is null` and is reported synchronously. Later `StateChanged` updates are posted through `host.Post`: `Opening` and `Buffering` are loading, every other state is not. Unbinding leaves the loading state unchanged.
+- **Frames**: `VideoFrameAvailable` is subscribed only while a player, a renderer and `host.CanPresent` are all present. `PresentFrame` runs on the pipeline thread, forwards the frame to the current renderer and then calls `host.OnFramePresented`; it never disposes the frame. An `ObjectDisposedException` from a renderer is treated as a teardown race and ignored; other renderer exceptions are logged and the frame is dropped.
+- **Teardown**: `DetachRenderer` unsubscribes health, calls `Detach`, then `Dispose`, clears the state, notifies the host with `null`, and updates the frame subscription. Exceptions from `Detach` or `Dispose` are logged and do not stop teardown. `Dispose` is idempotent and also unbinds the player.
+
+Threading: every member except `PresentFrame` (and the read-only `Renderer` / `ActiveFactoryType` properties) must be called on the UI thread. `PresentFrame` only reads an atomic renderer snapshot and does not touch subscription state. `IRendererHealth.Unhealthy` may arrive on any thread and is posted through `host.Post`.
+

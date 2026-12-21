@@ -3,7 +3,7 @@ using LingFan.Media.Abstractions;
 namespace LingFan.Media.UI.Maui;
 
 // VideoView 的渲染目标与宿主表面职责段（部分类，按职责拆分，编译期等价）。
-// 属性与生命周期在主文件；渲染器回退链在 RendererChain 段；播放器绑定与帧投递在 PlayerBinding 段。
+// 属性与生命周期在主文件；播放器绑定、渲染器回退链与帧投递由 VideoViewBinder 承担。
 public sealed partial class VideoView
 {
     // 外部订阅者缓存：宿主表面更换时订阅要随迁到新表面，否则订阅者会静默丢失。
@@ -144,7 +144,7 @@ public sealed partial class VideoView
         if (_availabilitySubscribers is { } subscribers)
             surface.AvailabilityChanged += subscribers;
 
-        EnsurePresenter();
+        EnsureRenderer();
     }
 
     /// <summary>平台视图销毁时由 handler 调用：先拆渲染器，再丢掉画布引用。</summary>
@@ -158,7 +158,7 @@ public sealed partial class VideoView
                 surface.AvailabilityChanged -= subscribers;
         }
 
-        DetachRenderer();
+        _binder.DetachRenderer();
         _platformSurface = null;
     }
 
@@ -176,8 +176,8 @@ public sealed partial class VideoView
             if (_disposed)
                 return;
 
-            DetachRenderer();
-            EnsurePresenter();
+            _binder.DetachRenderer();
+            EnsureRenderer();
         });
     }
 }
