@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Threading;
 using LingFan.Media.Abstractions;
+using LingFan.Media.UI.Shared;
 
 namespace LingFan.Media.UI.Avalonia;
 
@@ -21,7 +22,7 @@ namespace LingFan.Media.UI.Avalonia;
 /// <para><b>线程安全</b>：<see cref="_audioData"/> 由音频管线线程（OnAudioFrame）写入、
 /// UI 线程（Render）读取，使用 <see cref="_audioDataLock"/> 保护。采用双缓冲语义——
 /// 写入方总是构造新数组后整体替换引用，读取方在锁内捕获引用，锁外读取旧数组快照，无竞态。</para>
-/// <para><b>AOT 兼容</b>：sealed 类，无反射；FFT 仅用 Span/ArrayPool；PCM->float 用 MemoryMarshal。</para>
+/// <para><b>AOT 兼容</b>：sealed 类，无反射；FFT 与 PCM 下混由 <see cref="Fft"/>、<see cref="PcmDownmix"/> 提供。</para>
 /// </remarks>
 public sealed partial class AudioVisualizer : Control
 {
@@ -162,7 +163,7 @@ public sealed partial class AudioVisualizer : Control
     {
         // 单声道下混后的浮点样本（长度 = 帧样本数）
         var samples = new float[Math.Max(1, frame.FrameCount)];
-        DecodePcmToFloatMono(frame.Data.Span, frame.SampleFormat, frame.Channels, samples);
+        PcmDownmix.DecodeToMonoFloat(frame.Data.Span, frame.SampleFormat, frame.Channels, samples);
 
         // 双缓冲：构造新数组后整体替换引用（读取方在锁内捕获引用，锁外读取旧快照，无竞态）
         lock (_audioDataLock)

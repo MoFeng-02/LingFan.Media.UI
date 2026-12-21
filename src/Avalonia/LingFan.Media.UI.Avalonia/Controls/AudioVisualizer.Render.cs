@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Threading;
 using LingFan.Media.Abstractions;
+using LingFan.Media.UI.Shared;
 
 namespace LingFan.Media.UI.Avalonia;
 
@@ -96,7 +97,7 @@ public sealed partial class AudioVisualizer
         }
 
         // FFT 频谱分析
-        var n = FftProcessor.NextPow2(data.Length);
+        var n = Fft.NextPow2(data.Length);
         if (n > 4096) n = 4096; // FFT 规模上限，防止极端长帧拖慢渲染
 
         var real = ArrayPool<float>.Shared.Rent(n);
@@ -109,7 +110,7 @@ public sealed partial class AudioVisualizer
             var take = Math.Min(data.Length, n);
             data.AsSpan(0, take).CopyTo(real.AsSpan(0, take));
 
-            FftProcessor.Forward(real.AsSpan(0, n), imag.AsSpan(0, n));
+            Fft.Forward(real.AsSpan(0, n), imag.AsSpan(0, n));
 
             // 幅度谱（去除 DC 分量，bin 区间 [1, n/2)）
             var bins = n >> 1;
