@@ -1,6 +1,6 @@
 # LingFan.Media.UI.Shared
 
-Host-agnostic integration core shared by the LingFan.Media UI hosts. It has no UI framework dependency and no platform-specific code; the host packages reference it transitively. It provides CPU software frame conversion and the player/renderer binding coordinator used by the video views.
+Host-agnostic integration core shared by the LingFan.Media UI hosts. It has no UI framework dependency and no platform-specific code; the host packages reference it transitively. It provides CPU software frame conversion, the player/renderer binding coordinator used by the video views, and audio analysis utilities.
 
 ## What it provides
 
@@ -9,6 +9,8 @@ Host-agnostic integration core shared by the LingFan.Media UI hosts. It has no U
 - `VideoViewBinder` — owns the binding between a view's `IMediaPlayer` and `IVideoRenderer`: player event subscriptions, loading-state mapping, the renderer fallback chain, renderer health handling and pipeline-thread frame forwarding.
 - `IVideoViewBinderHost` — the minimal hooks a view implements: render target, presentation gate, UI-thread dispatch, loading and renderer-change notifications, frame-presented notification and subtitle forwarding.
 - `VideoViewBinderOptions` — resolution order, renderer filter, fallback factory and health tracking.
+- `Fft` — in-place radix-2 forward FFT and the next-power-of-two helper used to size the transform.
+- `PcmDownmix` — decodes interleaved 16-bit integer, 32-bit integer or 32-bit float PCM to mono float samples by averaging the channels.
 
 ## Supported formats
 
@@ -101,4 +103,28 @@ binder.RefreshFrameSubscription(); // after CanPresent changes
 - **Teardown**: `DetachRenderer` unsubscribes health, calls `Detach`, then `Dispose`, clears the state, notifies the host with `null`, and updates the frame subscription. Exceptions from `Detach` or `Dispose` are logged and do not stop teardown. `Dispose` is idempotent and also unbinds the player.
 
 Threading: every member except `PresentFrame` (and the read-only `Renderer` / `ActiveFactoryType` properties) must be called on the UI thread. `PresentFrame` only reads an atomic renderer snapshot and does not touch subscription state. `IRendererHealth.Unhealthy` may arrive on any thread and is posted through `host.Post`.
+
+## Audio analysis
+
+`Fft` and `PcmDownmix` are stateless, synchronous, allocation-free helpers for host visualizers and spectrum displays.
+
+```csharp
+using LingFan.Media.Abstractions;
+using LingFan.Media.UI.Shared;
+
+// Downmix an interleaved PCM frame to mono float samples (zero the buffer first for silence on unsupported formats).
+float[] mono = new float[Math.Max(1, frame.FrameCount)];
+PcmDownmix.DecodeToMonoFloat(frame.Data.Span, frame.SampleFormat, frame.Channels, mono);
+
+// Forward FFT: the length must be a positive power of two.
+int n = Fft.NextPow2(mono.Length);   // smallest power of two >= length, never below 8
+float[] real = new float[n];
+float[] imag = new float[n];
+mono.AsSpan(0, Math.Min(mono.Length, n)).CopyTo(real);
+Fft.Forward(real, imag);             // real and imag are overwritten with the frequency-domain result
+```
+
+- **`Fft.Forward(real, imag)`** — in-place Cooley-Tukey radix-2 forward transform. `real` and `imag` must have the same length, which must be a positive power of two; otherwise it throws `ArgumentException` before touching either span. A length of one is a no-op.
+- **`Fft.NextPow2(value)`** — returns the smallest power of two greater than or equal to `value`, with a floor of 8. Values up to 2^30 are accepted; larger values throw `ArgumentOutOfRangeException`.
+- **`PcmDownmix.DecodeToMonoFloat(pcm, format, channels, destination)`** — supports `SampleFormat.S16` (normalized by 32768), `S32` (normalized by 2147483648) and `F32`; samples are averaged across `channels` (values below 1 are treated as mono). Only complete frames are read and at most `destination.Length` samples are written; trailing partial frames, trailing bytes and destination entries beyond the decoded frames are left untouched. An unsupported format writes nothing.
 
