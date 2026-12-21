@@ -88,8 +88,8 @@ FFmpeg / libvlc 原生共享库仍独立部署、运行时加载；NativeAOT 不
   托管绑定。
 - **Microsoft.Extensions.\*（MIT）**：DI/日志/选项抽象。
 - **Avalonia 12.2.2（MIT）**、**.NET MAUI / Microsoft.Maui.Controls（MIT）**、**CommunityToolkit.Mvvm（MIT）**、
-  **AwAUI 0.3.0-preview.2（MIT）**、**Xamarin.AndroidX.Core.SplashScreen（Apache-2.0）** 是本仓库的 UI 宿主
-  依赖；其中 AwAUI 以预发布版本引用。
+  **AwAUI 0.3.0（MIT）**、**Xamarin.AndroidX.Core.SplashScreen（Apache-2.0）** 是本仓库的 UI 宿主
+  依赖。
 
 义务：以上均为宽松许可证，无 copyleft；随产品分发时保留版权与许可声明。UI 框架与工具包
 包由 NuGet 还原，不并入本仓库源码。

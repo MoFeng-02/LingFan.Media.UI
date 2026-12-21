@@ -58,18 +58,18 @@
   </ItemGroup>
 
   <ItemGroup Label="AwAUI">
-    <PackageVersion Include="AwAUI" Version="0.3.0-preview.2" />
-    <PackageVersion Include="AwAUI.Android" Version="0.3.0-preview.2" />
-    <PackageVersion Include="AwAUI.Desktop" Version="0.3.0-preview.2" />
-    <PackageVersion Include="AwAUI.Desktop.Linux" Version="0.3.0-preview.2" />
-    <PackageVersion Include="AwAUI.Desktop.macOS" Version="0.3.0-preview.2" />
-    <PackageVersion Include="AwAUI.Desktop.Windows" Version="0.3.0-preview.2" />
-    <PackageVersion Include="AwAUI.HarmonyOS" Version="0.3.0-preview.2" />
-    <PackageVersion Include="AwAUI.iOS" Version="0.3.0-preview.2" />
-    <PackageVersion Include="AwAUI.Markup" Version="0.3.0-preview.2" />
-    <PackageVersion Include="AwAUI.Rhi.Metal" Version="0.3.0-preview.2" />
-    <PackageVersion Include="AwAUI.Rhi.Gles" Version="0.3.0-preview.2" />
-    <PackageVersion Include="AwAUI.Render" Version="0.3.0-preview.2" />
+    <PackageVersion Include="AwAUI" Version="0.3.0" />
+    <PackageVersion Include="AwAUI.Android" Version="0.3.0" />
+    <PackageVersion Include="AwAUI.Desktop" Version="0.3.0" />
+    <PackageVersion Include="AwAUI.Desktop.Linux" Version="0.3.0" />
+    <PackageVersion Include="AwAUI.Desktop.macOS" Version="0.3.0" />
+    <PackageVersion Include="AwAUI.Desktop.Windows" Version="0.3.0" />
+    <PackageVersion Include="AwAUI.HarmonyOS" Version="0.3.0" />
+    <PackageVersion Include="AwAUI.iOS" Version="0.3.0" />
+    <PackageVersion Include="AwAUI.Markup" Version="0.3.0" />
+    <PackageVersion Include="AwAUI.Rhi.Metal" Version="0.3.0" />
+    <PackageVersion Include="AwAUI.Rhi.Gles" Version="0.3.0" />
+    <PackageVersion Include="AwAUI.Render" Version="0.3.0" />
   </ItemGroup>
 
   <ItemGroup Label="LingFan.Media 核心（发布期依赖版本；开发期 UseLocalMediaProjects=true 时以下包不参与引用）">

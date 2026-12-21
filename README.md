@@ -34,7 +34,7 @@ The media core knows nothing about UI frameworks. Every package here depends on 
 | `LingFan.Media.UI.Shared` | `net10.0` | Host-agnostic integration core: CPU software frame conversion (one pixel-format, color-matrix and bilinear chroma-upsampling implementation), player/renderer binding coordination (fallback chain, health tracking, frame subscription convergence) and audio analysis (FFT and PCM mono downmix); referenced transitively by every host package |
 | `LingFan.Media.UI.Avalonia` | `net10.0` | Avalonia `VideoView`, companion controls (`MediaControl`, `AudioVisualizer`, progress/volume controls), Skia CPU presenter and the Composition GPU presenters |
 | `LingFan.Media.UI.Avalonia.Android` | `net10.0-android` | `UseLingFanMediaAndroidVulkan()` — an Android Vulkan device shared between the Avalonia compositor and the video pipeline |
-| `LingFan.Media.UI.AwAUI` | `net10.0` | AwAUI `VideoView`, renderer bridge and platform zero-copy presenters (D3D11, Metal, Android AHardwareBuffer → GLES, Vulkan shared surface) with CPU fallback. References AwAUI `0.3.0-preview.2` |
+| `LingFan.Media.UI.AwAUI` | `net10.0` | AwAUI `VideoView`, renderer bridge and platform zero-copy presenters (D3D11, Metal, Android AHardwareBuffer → GLES, Vulkan shared surface) with CPU fallback |
 | `LingFan.Media.UI.Maui` | MAUI host targets (Windows, Android, iOS, Mac Catalyst) | `UseLingFanMediaVideo()` handler and platform video renderers (Win2D on Windows, OpenGL ES on Android, Metal on iOS / Mac Catalyst) |
 
 Each package's `Docs/README.md` next to its project is packed as the package README and has the detailed registration and usage snippet. For example:
@@ -62,7 +62,7 @@ The media core is referenced in one of two modes, selected by the MSBuild proper
 | Mode | `UseLocalMediaProjects` | What happens |
 | --- | --- | --- |
 | **Development** | `true` | Every UI/probe/test project references the sibling **`../LingFan.Media` source tree** with `ProjectReference`. No `LingFan.Media.*` NuGet package is referenced, so local core changes are picked up immediately. |
-| **Release** | `false` | `ProjectReference`s are replaced by `PackageReference`s to `LingFan.Media.*` at the single pinned version **`LingFanMediaVersion`** (currently **0.3.1**); these become the package dependencies in the `.nuspec`. |
+| **Release** | `false` | `ProjectReference`s are replaced by `PackageReference`s to `LingFan.Media.*` at a fixed version controlled by **`LingFanMediaVersion`**; these become the package dependencies in the `.nuspec`. |
 
 - **Default**: if `../LingFan.Media` exists with its core projects, `UseLocalMediaProjects=true`; otherwise it falls back to `false` (NuGet packages). CI and release checkouts have no sibling source, so they use the NuGet path automatically; `.github/workflows/nuget_build.yml` also passes `-p:UseLocalMediaProjects=false` explicitly.
 - Override explicitly: `dotnet build ... -p:UseLocalMediaProjects=false` (or `true`).
