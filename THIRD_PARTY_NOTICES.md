@@ -110,8 +110,8 @@ its AOT distribution obligations must be reassessed.
   managed bindings.
 - **Microsoft.Extensions.\* (MIT)**: DI/logging/options abstractions.
 - **Avalonia 12.2.2 (MIT)**, **.NET MAUI / Microsoft.Maui.Controls (MIT)**, **CommunityToolkit.Mvvm (MIT)**,
-  **AwAUI 0.3.0-preview.2 (MIT)** and **Xamarin.AndroidX.Core.SplashScreen (Apache-2.0)** are the UI host
-  dependencies of the packages in this repository. AwAUI is referenced as a pre-release dependency.
+  **AwAUI 0.3.0 (MIT)** and **Xamarin.AndroidX.Core.SplashScreen (Apache-2.0)** are the UI host
+  dependencies of the packages in this repository.
 
 Obligation: all of the above are permissive licenses without copyleft; retain copyright
 and license notices when distributing. The UI framework and toolkit packages are restored

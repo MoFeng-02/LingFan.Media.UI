@@ -2,7 +2,7 @@
 
 AwAUI integration for LingFan.Media: presents decoded video frames inside an AwAUI `GpuViewport`, either as GPU textures imported through `GpuSurface` or as CPU bitmaps with `PresentSoftwareFallback`.
 
-The package references AwAUI `0.3.0-preview.2`, the current upstream pre-release line; NuGet restores that dependency together with this package.
+The package references AwAUI; NuGet restores that dependency together with this package.
 
 ## What it provides
 

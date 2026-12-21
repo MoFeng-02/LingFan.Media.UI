@@ -34,7 +34,7 @@ LingFan.Media.UI.*  →  LingFan.Media.*（核心 NuGet 包）
 | `LingFan.Media.UI.Shared` | `net10.0` | 宿主无关的集成内核：软件帧 CPU 转换（统一像素格式、色域矩阵与双线性色度上采样）、播放器/渲染器绑定协调（回退链、健康拉黑、帧订阅收敛）与音频分析（FFT 与 PCM 单声道下混）；被各宿主包传递引用 |
 | `LingFan.Media.UI.Avalonia` | `net10.0` | Avalonia 的 `VideoView`、配套控件（`MediaControl`、`AudioVisualizer`、进度/音量控件）、Skia CPU 呈现器与 Composition GPU 呈现器 |
 | `LingFan.Media.UI.Avalonia.Android` | `net10.0-android` | `UseLingFanMediaAndroidVulkan()`——让 Avalonia 合成器与视频管线共用一个 Android Vulkan 设备 |
-| `LingFan.Media.UI.AwAUI` | `net10.0` | AwAUI 的 `VideoView`、渲染桥接与各平台零拷贝呈现（D3D11、Metal、Android AHardwareBuffer → GLES、Vulkan 共享表面）及 CPU 回退；依赖 AwAUI `0.3.0-preview.2` |
+| `LingFan.Media.UI.AwAUI` | `net10.0` | AwAUI 的 `VideoView`、渲染桥接与各平台零拷贝呈现（D3D11、Metal、Android AHardwareBuffer → GLES、Vulkan 共享表面）及 CPU 回退 |
 | `LingFan.Media.UI.Maui` | MAUI 宿主目标（Windows、Android、iOS、Mac Catalyst） | `UseLingFanMediaVideo()` 处理器与平台视频渲染器（Windows 用 Win2D，Android 用 OpenGL ES，iOS / Mac Catalyst 用 Metal） |
 
 每个工程旁的 `Docs/README.md` 就是打包进 NuGet 的包 README，里面有详细的注册与用法示例。例如：
@@ -62,7 +62,7 @@ services.AddLingFanMedia()
 | 模式 | `UseLocalMediaProjects` | 行为 |
 | --- | --- | --- |
 | **开发期** | `true` | 所有 UI/探针/测试工程用 `ProjectReference` 指向同级 **`../LingFan.Media` 源码树**，不引用 `LingFan.Media.*` NuGet 包，本地核心改动立刻生效。 |
-| **发布期** | `false` | `ProjectReference` 换成 `PackageReference`，依赖 `LingFan.Media.*` 的固定版本 **`LingFanMediaVersion`**（当前 **0.3.1**）；这些依赖会写进 `.nuspec`。 |
+| **发布期** | `false` | `ProjectReference` 换成 `PackageReference`，依赖 `LingFan.Media.*` 的固定版本（由 **`LingFanMediaVersion`** 单点控制）；这些依赖会写进 `.nuspec`。 |
 
 - **默认**：若 `../LingFan.Media` 存在且包含核心工程，`UseLocalMediaProjects=true`；否则回落为 `false`（走 NuGet 包）。CI 与发布检出没有同级源码，会自动走 NuGet；`.github/workflows/nuget_build.yml` 还会显式传 `-p:UseLocalMediaProjects=false`。
 - 显式覆盖：`dotnet build ... -p:UseLocalMediaProjects=false`（或 `true`）。
