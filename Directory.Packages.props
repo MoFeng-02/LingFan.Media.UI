@@ -99,6 +99,7 @@
     <PackageVersion Include="LingFan.Media.Renderers.Metal" Version="$(LingFanMediaVersion)" />
     <PackageVersion Include="LingFan.Media.Renderers.OpenGL" Version="$(LingFanMediaVersion)" />
     <PackageVersion Include="LingFan.Media.Renderers.OpenGLES" Version="$(LingFanMediaVersion)" />
+    <PackageVersion Include="LingFan.Media.Renderers.Shared" Version="$(LingFanMediaVersion)" />
     <PackageVersion Include="LingFan.Media.Renderers.Vulkan" Version="$(LingFanMediaVersion)" />
     <PackageVersion Include="LingFan.Media.Sources" Version="$(LingFanMediaVersion)" />
   </ItemGroup>

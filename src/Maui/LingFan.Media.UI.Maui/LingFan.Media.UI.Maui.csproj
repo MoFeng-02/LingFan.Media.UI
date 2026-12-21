@@ -45,6 +45,9 @@
 		<PackageReference Include="LingFan.Media.Abstractions" Condition="'$(UseLocalMediaProjects)' != 'true'" />
 		<ProjectReference Include="$(LingFanMediaRoot)src/Infrastructure/LingFan.Media.Composition/LingFan.Media.Composition.csproj" Condition="'$(UseLocalMediaProjects)' == 'true'" />
 		<PackageReference Include="LingFan.Media.Composition" Condition="'$(UseLocalMediaProjects)' != 'true'" />
+		<!-- 宽高比视口数学（AspectRatioViewport）是核心发布的纯计算，宿主直接引用，不在 UI 层另写公式。 -->
+		<ProjectReference Include="$(LingFanMediaRoot)src/Renderers/LingFan.Media.Renderers.Shared/LingFan.Media.Renderers.Shared.csproj" Condition="'$(UseLocalMediaProjects)' == 'true'" />
+		<PackageReference Include="LingFan.Media.Renderers.Shared" Condition="'$(UseLocalMediaProjects)' != 'true'" />
 	</ItemGroup>
 
 	<ItemGroup>

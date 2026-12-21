@@ -2,6 +2,7 @@ using System.Numerics;
 using System.Runtime.InteropServices;
 using LingFan.Media.Abstractions;
 using LingFan.Media.GPUShare.D3D11;
+using LingFan.Media.Renderers.Shared.Viewport;
 using Microsoft.Graphics.Canvas;
 using Windows.Graphics.DirectX;
 using Windows.Graphics.DirectX.Direct3D11;
@@ -171,6 +172,8 @@ public sealed partial class Win2DVideoRenderer
     /// <param name="sourceWidth">源宽。</param>
     /// <param name="sourceHeight">源高。</param>
     /// <param name="rotationDegrees">旋转角度（0/90/180/270）。</param>
+    /// <remarks>目标矩形由核心 <see cref="AspectRatioViewport.ComputeDestRect"/> 计算（整数 DIP）；
+    /// 旋转以该矩形的中心为轴，把「旋转前尺寸」的绘制矩形转回显示方向。</remarks>
     private void DrawBitmap(
         CanvasDrawingSession ds,
         Microsoft.Graphics.Canvas.UI.Xaml.CanvasControl canvas,
@@ -179,33 +182,41 @@ public sealed partial class Win2DVideoRenderer
         int sourceHeight,
         int rotationDegrees)
     {
-        float canvasWidth = (float)canvas.ActualWidth;
-        float canvasHeight = (float)canvas.ActualHeight;
-        if (canvasWidth <= 0f || canvasHeight <= 0f)
+        double actualWidth = canvas.ActualWidth;
+        double actualHeight = canvas.ActualHeight;
+        if (actualWidth <= 0 || actualHeight <= 0)
         {
             _logger?.LogWarning(
                 "画布尺寸为零（{CW:F1}x{CH:F1}），无法绘制：说明 CanvasControl 尚未完成布局。",
-                canvasWidth, canvasHeight);
+                actualWidth, actualHeight);
             return;
         }
 
         bool swapped = rotationDegrees is 90 or 270;
         // 旋转后「显示出来的」宽高：90/270 度时宽高互换。
-        float displayWidth = swapped ? sourceHeight : sourceWidth;
-        float displayHeight = swapped ? sourceWidth : sourceHeight;
-        if (displayWidth <= 0f || displayHeight <= 0f)
+        int displayWidth = swapped ? sourceHeight : sourceWidth;
+        int displayHeight = swapped ? sourceWidth : sourceHeight;
+        if (displayWidth <= 0 || displayHeight <= 0)
             return;
 
-        var (fitWidth, fitHeight) = Fit(displayWidth, displayHeight, canvasWidth, canvasHeight, _surface?.AspectRatio ?? AspectRatioMode.Uniform);
+        int canvasWidth = (int)Math.Round(actualWidth, MidpointRounding.AwayFromZero);
+        int canvasHeight = (int)Math.Round(actualHeight, MidpointRounding.AwayFromZero);
+        if (canvasWidth <= 0 || canvasHeight <= 0)
+            return;
+
+        AspectRatioMode mode = _surface?.AspectRatio ?? AspectRatioMode.Uniform;
+        AspectRatioViewport.ComputeDestRect(displayWidth, displayHeight, canvasWidth, canvasHeight, mode,
+            out int x, out int y, out int fitWidth, out int fitHeight);
+
+        // 旋转前后共用一个中心：取核心视口矩形的中心。
+        float pivotX = x + fitWidth / 2f;
+        float pivotY = y + fitHeight / 2f;
 
         // 绘制用的是「旋转前」的位图尺寸：90/270 度时把适配后的宽高再换回来。
         float drawWidth = swapped ? fitHeight : fitWidth;
         float drawHeight = swapped ? fitWidth : fitHeight;
-
-        float centerX = canvasWidth / 2f;
-        float centerY = canvasHeight / 2f;
         var dest = new global::Windows.Foundation.Rect(
-            centerX - (drawWidth / 2f), centerY - (drawHeight / 2f), drawWidth, drawHeight);
+            pivotX - (drawWidth / 2f), pivotY - (drawHeight / 2f), drawWidth, drawHeight);
 
         if (rotationDegrees == 0)
         {
@@ -215,7 +226,7 @@ public sealed partial class Win2DVideoRenderer
 
         float radians = rotationDegrees * (MathF.PI / 180f);
         var saved = ds.Transform;
-        ds.Transform = Matrix3x2.CreateRotation(radians, new Vector2(centerX, centerY)) * saved;
+        ds.Transform = Matrix3x2.CreateRotation(radians, new Vector2(pivotX, pivotY)) * saved;
         try
         {
             ds.DrawImage(bitmap, dest, new global::Windows.Foundation.Rect(0, 0, sourceWidth, sourceHeight));
@@ -224,35 +235,5 @@ public sealed partial class Win2DVideoRenderer
         {
             ds.Transform = saved;
         }
-    }
-
-    /// <summary>按适配方式计算画面在画布内的尺寸。</summary>
-    /// <param name="sourceWidth">画面宽。</param>
-    /// <param name="sourceHeight">画面高。</param>
-    /// <param name="canvasWidth">画布宽。</param>
-    /// <param name="canvasHeight">画布高。</param>
-    /// <param name="mode">适配方式。</param>
-    /// <returns>适配后的宽高。</returns>
-    private static (float Width, float Height) Fit(
-        float sourceWidth, float sourceHeight, float canvasWidth, float canvasHeight, AspectRatioMode mode)
-    {
-        float scaleX = canvasWidth / sourceWidth;
-        float scaleY = canvasHeight / sourceHeight;
-
-        float scale = mode switch
-        {
-            // Fill：拉伸铺满，忽略宽高比。
-            AspectRatioMode.Fill => float.NaN,
-            // Uniform：完整可见（信箱/邮筒）。
-            AspectRatioMode.Uniform => MathF.Min(scaleX, scaleY),
-            // UniformToFill：铺满并裁掉溢出部分。
-            AspectRatioMode.UniformToFill => MathF.Max(scaleX, scaleY),
-            _ => MathF.Min(scaleX, scaleY),
-        };
-
-        if (float.IsNaN(scale))
-            return (canvasWidth, canvasHeight);
-
-        return (sourceWidth * scale, sourceHeight * scale);
     }
 }

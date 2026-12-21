@@ -126,6 +126,7 @@ They are templated controls and the package does not merge its styles into your 
 - **Metal uses timeline semaphores.** The Skia Metal external-object path only implements `SnapshotWithTimelineSemaphores`; `SharedGpuSemaphorePair` carries optional `WaitValue` / `SignalValue` for that path while existing binary semaphore backends keep using `UpdateWithSemaphoresAsync`.
 - **A renderer may report itself unhealthy at runtime.** The control then blacklists that factory and rebuilds the chain on the UI thread.
 - **Without `Services` the control still shows video.** It falls straight back to the built-in CPU renderer; injecting the container is the only way to reach the GPU paths.
+- **Aspect-ratio geometry is shared with the media core.** The CPU, Skia GPU and composition renderers all map `AspectRatioMode` / `Stretch` to the core `AspectRatioViewport` math and draw in integer device-independent pixels. `Stretch.UniformToFill` fills the control and crops the overflow to the control bounds.
 - **AOT compatible.** No reflection.
 
 See the [main README](https://github.com/MoFeng-02/LingFan.Media#readme) for the Avalonia zero-copy notes.

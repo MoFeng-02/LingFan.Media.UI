@@ -175,7 +175,8 @@ public sealed partial class SkiaVideoPresenter
             // - _targetW/_targetH 来自 OnSizeChanged 的 e.NewSize（DIP），无需再乘 scale。
             // 禁止把「物理像素帧」与「DIP target」混算、或把 bitmap DPI 设为 96*scale：
             // DrawImage 会再按 DPI 缩放一次 -> 实际绘制放大 scale 倍、只显示左上角局部（溢出）。
-            var destRect = CalculateDestRect(_bitmapW, _bitmapH, _targetW, _targetH, AspectRatioMode);
+            // 目标矩形来自核心宽高比数学（整数 DIP）；源或目标尺寸非正时得到空矩形，画面不绘制。
+            AspectRatioLayout.TryComputeDestRect(_bitmapW, _bitmapH, _targetW, _targetH, AspectRatioMode, out Rect destRect);
 
             // 一次性诊断（溢出定位）：目标区/位图/目标矩形/模式/scale。destRect 必须落在
             // [0,0,_targetW,_targetH] 内（Uniform 模式数学上不溢出）。
