@@ -11,6 +11,7 @@ using Avalonia.Rendering.SceneGraph;
 using Avalonia.Skia;
 using Avalonia.Threading;
 using LingFan.Media.Abstractions;
+using LingFan.Media.Renderers.Shared.Viewport;
 using Microsoft.Extensions.Logging;
 using SkiaSharp;
 
@@ -130,21 +131,31 @@ internal sealed partial class SkiaGpuVideoRenderer
 
             var image = wrapped.Image;
             var dest = ComputeDestRectCore(descriptor, effectiveSize.X, effectiveSize.Y, stretch);
-            int rot = ((int)descriptor.RotationDegrees % 360 + 360) % 360;
-            if (rot == 90 || rot == 180 || rot == 270)
+            // UniformToFill 的目标矩形居中溢出控件，必须裁到控件区域，避免画到相邻控件上。
+            int clipSave = canvas.Save();
+            canvas.ClipRect(new SKRect(0, 0, (float)effectiveSize.X, (float)effectiveSize.Y));
+            try
             {
-                int save = canvas.Save();
-                canvas.Translate(dest.MidX, dest.MidY);
-                canvas.RotateDegrees(rot);
-                float rw = (rot == 90 || rot == 270) ? dest.Height : dest.Width;
-                float rh = (rot == 90 || rot == 270) ? dest.Width : dest.Height;
-                canvas.DrawImage(image, new SKRect(-rw / 2, -rh / 2, rw / 2, rh / 2),
-                    new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.None), null);
-                canvas.RestoreToCount(save);
+                int rot = ((int)descriptor.RotationDegrees % 360 + 360) % 360;
+                if (rot == 90 || rot == 180 || rot == 270)
+                {
+                    int save = canvas.Save();
+                    canvas.Translate(dest.MidX, dest.MidY);
+                    canvas.RotateDegrees(rot);
+                    float rw = (rot == 90 || rot == 270) ? dest.Height : dest.Width;
+                    float rh = (rot == 90 || rot == 270) ? dest.Width : dest.Height;
+                    canvas.DrawImage(image, new SKRect(-rw / 2, -rh / 2, rw / 2, rh / 2),
+                        new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.None), null);
+                    canvas.RestoreToCount(save);
+                }
+                else
+                {
+                    canvas.DrawImage(image, dest, new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.None), null);
+                }
             }
-            else
+            finally
             {
-                canvas.DrawImage(image, dest, new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.None), null);
+                canvas.RestoreToCount(clipSave);
             }
 
             OnDrawn();
@@ -159,44 +170,29 @@ internal sealed partial class SkiaGpuVideoRenderer
         }
     }
 
-    /// <summary>按拉伸模式计算目标矩形（DIP），画面恒不越控件边界。
-    /// 90/270 度 旋转时以「旋转后的显示宽高」（互换）参与适配——dest 矩形是画面最终呈现区域。</summary>
+    /// <summary>按拉伸模式计算目标矩形（DIP），比例来自核心 <see cref="AspectRatioViewport.ComputeDestRect"/>。
+    /// 90/270 度旋转时以「旋转后的显示宽高」（互换）参与适配——目标矩形是画面最终呈现区域。</summary>
+    /// <param name="descriptor">共享表面描述符（提供表面尺寸与旋转角度）。</param>
+    /// <param name="controlW">控件宽（DIP，可为小数，取整后参与计算）。</param>
+    /// <param name="controlH">控件高（DIP，可为小数，取整后参与计算）。</param>
+    /// <param name="stretch">拉伸模式；<see cref="Stretch.None"/> 与未定义值在本路径按 Uniform 处理。</param>
+    /// <returns>整数 DIP 目标矩形；源或目标尺寸非正时返回 <see cref="SKRect.Empty"/>。</returns>
     internal static SKRect ComputeDestRectCore(in SharedGpuSurfaceDescriptor descriptor, double controlW, double controlH, Stretch stretch)
     {
-        double fw = descriptor.Width;
-        double fh = descriptor.Height;
-        int rot = ((int)descriptor.RotationDegrees % 360 + 360) % 360;
-        if (rot == 90 || rot == 270)
-            (fw, fh) = (fh, fw);
-        if (fw <= 0 || fh <= 0 || controlW <= 0 || controlH <= 0)
+        int sourceWidth = descriptor.Width;
+        int sourceHeight = descriptor.Height;
+        int rotation = ((int)descriptor.RotationDegrees % 360 + 360) % 360;
+        if (rotation == 90 || rotation == 270)
+            (sourceWidth, sourceHeight) = (sourceHeight, sourceWidth);
+
+        AspectRatioMode mode = AspectRatioLayout.TryMapStretch(stretch, out AspectRatioMode mapped)
+            ? mapped
+            : AspectRatioMode.Uniform;
+
+        if (!AspectRatioLayout.TryComputeDestRect(sourceWidth, sourceHeight,
+                AspectRatioLayout.ToDip(controlW), AspectRatioLayout.ToDip(controlH), mode, out Rect rect))
             return SKRect.Empty;
 
-        double scaleX = controlW / fw;
-        double scaleY = controlH / fh;
-        double scale, dx, dy;
-        switch (stretch)
-        {
-            case Stretch.Fill:
-                return new SKRect(0, 0, (float)controlW, (float)controlH);
-            case Stretch.UniformToFill:
-                scale = Math.Max(scaleX, scaleY);
-                dx = (controlW - fw * scale) / 2;
-                dy = (controlH - fh * scale) / 2;
-                break;
-            default: // Uniform（默认）
-                scale = Math.Min(scaleX, scaleY);
-                dx = (controlW - fw * scale) / 2;
-                dy = (controlH - fh * scale) / 2;
-                break;
-        }
-
-        double w = fw * scale;
-        double h = fh * scale;
-        // 裁剪保险：UniformToFill 可能越界，夹回控件内。
-        double left = Math.Max(0, Math.Min(dx, controlW));
-        double top = Math.Max(0, Math.Min(dy, controlH));
-        double right = Math.Max(left, Math.Min(dx + w, controlW));
-        double bottom = Math.Max(top, Math.Min(dy + h, controlH));
-        return new SKRect((float)left, (float)top, (float)right, (float)bottom);
+        return new SKRect((float)rect.X, (float)rect.Y, (float)rect.Right, (float)rect.Bottom);
     }
 }

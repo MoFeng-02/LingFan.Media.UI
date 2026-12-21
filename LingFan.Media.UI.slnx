@@ -36,6 +36,7 @@
     <Project Path="Tools/MauiTools/LingFan.Media.MauiProbe/LingFan.Media.MauiProbe.csproj" />
   </Folder>
   <Folder Name="/Test/">
+    <Project Path="Test/LingFan.Media.UI.Avalonia.Tests/LingFan.Media.UI.Avalonia.Tests.csproj" />
     <Project Path="Test/LingFan.Media.UI.AwAUI.Tests/LingFan.Media.UI.AwAUI.Tests.csproj" />
     <Project Path="Test/LingFan.Media.UI.Shared.Tests/LingFan.Media.UI.Shared.Tests.csproj" />
   </Folder>

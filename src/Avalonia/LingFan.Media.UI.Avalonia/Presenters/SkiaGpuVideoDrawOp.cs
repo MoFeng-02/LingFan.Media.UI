@@ -94,7 +94,7 @@ internal sealed class SkiaGpuVideoDrawOp : ICustomDrawOperation
             // 旋转呈现：容器声明的显示旋转（90/180/270）。源纹理像素本身不旋转，
             // 以 canvas 变换把已算好的 dest 矩形（按旋转后的显示宽高适配）转回源方向绘制。
             int rot = ((int)descriptor.RotationDegrees % 360 + 360) % 360;
-            SKRect dest = ComputeDestRect(descriptor, controlW, controlH, stretch);
+            SKRect dest = SkiaGpuVideoRenderer.ComputeDestRectCore(descriptor, controlW, controlH, stretch);
             // 【诊断】一次性对账坐标单位（放大溢出定位）：desc/控件(DIP)/dest/画布本地与设备裁剪盒。
             // LocalClipBounds=canvas 当前变换下的本地单位；DeviceClipBounds=物理像素。
             // 两者比值 = 画布有效缩放。dest 落在 Local 内 = 单位一致（DIP）；溢出 Device = 单位错位。
@@ -105,22 +105,32 @@ internal sealed class SkiaGpuVideoDrawOp : ICustomDrawOperation
                     $"desc={descriptor.Width}x{descriptor.Height} control={controlW:F0}x{controlH:F0} " +
                     $"dest={dest} localClip={canvas.LocalClipBounds} deviceClip={canvas.DeviceClipBounds}");
             }
-            if (rot == 90 || rot == 180 || rot == 270)
+            // UniformToFill 的目标矩形居中溢出控件，必须裁到控件区域，避免画到相邻控件上。
+            int clipSave = canvas.Save();
+            canvas.ClipRect(new SKRect(0, 0, (float)controlW, (float)controlH));
+            try
             {
-                int save = canvas.Save();
-                canvas.Translate(dest.MidX, dest.MidY);
-                canvas.RotateDegrees(rot);
-                // 旋转后源图占据的矩形：宽高随角度互换。
-                float rw = (rot == 90 || rot == 270) ? dest.Height : dest.Width;
-                float rh = (rot == 90 || rot == 270) ? dest.Width : dest.Height;
-                canvas.DrawImage(image, new SKRect(-rw / 2, -rh / 2, rw / 2, rh / 2),
-                    new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.None), null);
-                canvas.RestoreToCount(save);
+                if (rot == 90 || rot == 180 || rot == 270)
+                {
+                    int save = canvas.Save();
+                    canvas.Translate(dest.MidX, dest.MidY);
+                    canvas.RotateDegrees(rot);
+                    // 旋转后源图占据的矩形：宽高随角度互换。
+                    float rw = (rot == 90 || rot == 270) ? dest.Height : dest.Width;
+                    float rh = (rot == 90 || rot == 270) ? dest.Width : dest.Height;
+                    canvas.DrawImage(image, new SKRect(-rw / 2, -rh / 2, rw / 2, rh / 2),
+                        new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.None), null);
+                    canvas.RestoreToCount(save);
+                }
+                else
+                {
+                    // 线性过滤（视频缩放平滑）；无 Mipmap（单级纹理）。
+                    canvas.DrawImage(image, dest, new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.None), null);
+                }
             }
-            else
+            finally
             {
-                // 线性过滤（视频缩放平滑）；无 Mipmap（单级纹理）。
-                canvas.DrawImage(image, dest, new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.None), null);
+                canvas.RestoreToCount(clipSave);
             }
 
             // 本帧采样命令已成功记录：向宿主回报渲染线程心跳（管线侧据此判定画面是否定格）。
@@ -137,9 +147,6 @@ internal sealed class SkiaGpuVideoDrawOp : ICustomDrawOperation
             wrapped?.Dispose();
         }
     }
-
-    private SKRect ComputeDestRect(in SharedGpuSurfaceDescriptor descriptor, double controlW, double controlH, Stretch stretch)
-        => SkiaGpuVideoRenderer.ComputeDestRectCore(descriptor, controlW, controlH, stretch);
 
     /// <inheritdoc/>
     public bool HitTest(Point p) => false;

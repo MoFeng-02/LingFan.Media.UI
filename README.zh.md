@@ -84,7 +84,7 @@ dotnet pack   nuget.slnx -c Release --no-build   -p:UseLocalMediaProjects=false
 
 ```text
 src/
-  Shared/LingFan.Media.UI.Shared/              宿主无关的集成内核（软件帧 CPU 转换）
+  Shared/LingFan.Media.UI.Shared/              宿主无关的集成内核（软件帧 CPU 转换、播放器/渲染器绑定协调）
   Avalonia/LingFan.Media.UI.Avalonia/          Avalonia 宿主层
   Avalonia/LingFan.Media.UI.Avalonia.Android/  Android Vulkan 引导桥
   AwAUI/LingFan.Media.UI.AwAUI/                AwAUI 宿主层
@@ -95,8 +95,9 @@ Tools/
   AwAUITools/           AwAUI 探针（Windows/Linux/macOS/Android/iOS 头 + 公共 runner）
   MauiTools/            LingFan.Media.MauiProbe（MAUI 探针）
 Test/
+  LingFan.Media.UI.Avalonia.Tests/              单元测试（宿主布局映射到核心视口数学）
   LingFan.Media.UI.AwAUI.Tests/                 单元测试（放仓库根目录，不在 src/ 下）
-  LingFan.Media.UI.Shared.Tests/                单元测试（宿主无关的帧转换）
+  LingFan.Media.UI.Shared.Tests/                单元测试（宿主无关的帧转换与绑定协调）
 LingFan.Media.UI.slnx                           完整解决方案：库 + 探针 + 测试
 nuget.slnx                                      发布打包面：仅 5 个 UI 包
 Directory.Build.props / Directory.Build.targets / Directory.Packages.props / global.json
@@ -111,6 +112,7 @@ Targets/                                        共享注释/质量门禁、AOT 
 
 ```powershell
 # 单元测试（CI 三平台；枚举全部 Test/*.Tests 工程）
+dotnet test --project Test/LingFan.Media.UI.Avalonia.Tests/LingFan.Media.UI.Avalonia.Tests.csproj --no-progress
 dotnet test --project Test/LingFan.Media.UI.Shared.Tests/LingFan.Media.UI.Shared.Tests.csproj --no-progress
 dotnet test --project Test/LingFan.Media.UI.AwAUI.Tests/LingFan.Media.UI.AwAUI.Tests.csproj --no-progress
 

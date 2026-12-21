@@ -1,14 +1,6 @@
-using System;
-using System.Collections.Generic;
-using System.Threading;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Media;
-using Avalonia.Platform;
 using Avalonia.Rendering.Composition;
-using Avalonia.Threading;
-using LingFan.Media.Abstractions;
-using Microsoft.Extensions.Logging;
 
 namespace LingFan.Media.UI.Avalonia;
 
@@ -30,55 +22,19 @@ internal sealed partial class CompositionVideoRenderer
     }
 
     /// <summary>
-    /// 根据 <see cref="VideoView.Stretch"/> 模式计算 <see cref="CompositionSurfaceVisual"/> 的目标尺寸与偏移。
-    /// CompositionSurfaceVisual 没有内置 Stretch，须手动实现 Fill/Uniform/UniformToFill/None。
+    /// 按 <see cref="VideoView.Stretch"/> 更新 <see cref="CompositionSurfaceVisual"/> 的尺寸与偏移。
+    /// 目标矩形由 <see cref="AspectRatioLayout.ComputeSurfacePlacement"/> 转交核心宽高比数学计算，
+    /// 本方法只把结果写入合成视觉。
     /// </summary>
     private void UpdateSurfaceLayout()
     {
         if (_surfaceVisual is null)
             return;
 
-        if (_frameSize.X <= 0 || _frameSize.Y <= 0 || _controlSize.X <= 0 || _controlSize.Y <= 0)
-        {
-            // 尚未拿到帧尺寸：先按控件大小 Fill，避免 0 尺寸不可见。
-            _surfaceVisual.Size = _controlSize;
-            _surfaceVisual.Offset = new Vector3D(0, 0, 0);
-            return;
-        }
-
-        double frameW = _frameSize.X;
-        double frameH = _frameSize.Y;
-        double ctrlW = _controlSize.X;
-        double ctrlH = _controlSize.Y;
-        double targetW = ctrlW;
-        double targetH = ctrlH;
-
-        switch (_stretch)
-        {
-            case Stretch.None:
-                targetW = frameW;
-                targetH = frameH;
-                break;
-            case Stretch.Uniform:
-                double uniformScale = Math.Min(ctrlW / frameW, ctrlH / frameH);
-                targetW = frameW * uniformScale;
-                targetH = frameH * uniformScale;
-                break;
-            case Stretch.UniformToFill:
-                double fillScale = Math.Max(ctrlW / frameW, ctrlH / frameH);
-                targetW = frameW * fillScale;
-                targetH = frameH * fillScale;
-                break;
-            case Stretch.Fill:
-            default:
-                // targetW/H 已等于控件尺寸
-                break;
-        }
-
-        double offsetX = (ctrlW - targetW) / 2.0;
-        double offsetY = (ctrlH - targetH) / 2.0;
-
-        _surfaceVisual.Size = new Vector(targetW, targetH);
-        _surfaceVisual.Offset = new Vector3D(offsetX, offsetY, 0);
+        AspectRatioLayout.ComputeSurfacePlacement(
+            _frameSize.X, _frameSize.Y, _controlSize.X, _controlSize.Y, _stretch,
+            out Vector size, out Vector3D offset);
+        _surfaceVisual.Size = size;
+        _surfaceVisual.Offset = offset;
     }
 }

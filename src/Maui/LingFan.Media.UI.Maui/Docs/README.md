@@ -110,6 +110,7 @@ await player.PlayAsync();
 - **The fallback chain is exception-driven.** The control tries every registered renderer factory in registration order; a renderer that cannot attach on this host throws and the next one is tried. A renderer needing a window pointer always loses inside the control, which reports no pointer handle by design.
 - **Android zero-copy is opt-in.** Hardware buffer frames require `EnableHardwareZeroCopy` on the MediaCodec backend; frames whose resource is a plain GPU texture are rejected by the OpenGL ES renderer.
 - **Multi-targeted by host.** The project enables only the target frameworks the current machine has MAUI workloads for, so it builds on Windows and on macOS without requiring every workload. `EnableAndroidTargets` / `EnableAppleTargets` turn on cross-targeting explicitly. The Apple targets need the `maui-ios` / `maui-maccatalyst` workloads; they compile on Windows (the probe produces assemblies), while creating a signed app bundle or ipa requires a Mac build host.
+- **Aspect-ratio geometry is shared with the media core.** The Win2D renderer maps `AspectRatioMode` to the core `AspectRatioViewport` math, so target rectangles are integer device-independent pixels.
 - **AOT compatible.** No reflection; the Win2D path goes through the shared vtable helper.
 
 See the [main README](https://github.com/MoFeng-02/LingFan.Media#readme) for the MAUI zero-copy notes.

@@ -84,7 +84,7 @@ dotnet pack   nuget.slnx -c Release --no-build   -p:UseLocalMediaProjects=false
 
 ```text
 src/
-  Shared/LingFan.Media.UI.Shared/              Host-agnostic integration core (CPU software frame conversion)
+  Shared/LingFan.Media.UI.Shared/              Host-agnostic integration core (CPU software frame conversion and renderer binding coordination)
   Avalonia/LingFan.Media.UI.Avalonia/          Avalonia host layer
   Avalonia/LingFan.Media.UI.Avalonia.Android/  Android Vulkan bridge
   AwAUI/LingFan.Media.UI.AwAUI/                AwAUI host layer
@@ -95,8 +95,9 @@ Tools/
   AwAUITools/           AwAUI probes (Windows/Linux/macOS/Android/iOS heads + runner)
   MauiTools/            LingFan.Media.MauiProbe (MAUI probe)
 Test/
+  LingFan.Media.UI.Avalonia.Tests/              Unit tests (host layout mapped to the core viewport math)
   LingFan.Media.UI.AwAUI.Tests/                 Unit tests (kept at the repository root, not under src/)
-  LingFan.Media.UI.Shared.Tests/                Unit tests (host-agnostic frame conversion)
+  LingFan.Media.UI.Shared.Tests/                Unit tests (host-agnostic frame conversion and renderer binding)
 LingFan.Media.UI.slnx                           Full solution: libraries + probes + tests
 nuget.slnx                                      Release packing surface: the 5 UI packages only
 Directory.Build.props / Directory.Build.targets / Directory.Packages.props / global.json
@@ -111,6 +112,7 @@ Prerequisites: .NET SDK **10.0.405** or newer 10.0.4xx (see `global.json`). Plat
 
 ```powershell
 # Unit tests (3 platforms in CI; enumerate all Test/*.Tests projects)
+dotnet test --project Test/LingFan.Media.UI.Avalonia.Tests/LingFan.Media.UI.Avalonia.Tests.csproj --no-progress
 dotnet test --project Test/LingFan.Media.UI.Shared.Tests/LingFan.Media.UI.Shared.Tests.csproj --no-progress
 dotnet test --project Test/LingFan.Media.UI.AwAUI.Tests/LingFan.Media.UI.AwAUI.Tests.csproj --no-progress
 
