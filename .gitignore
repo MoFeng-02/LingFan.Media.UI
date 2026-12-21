@@ -19,13 +19,13 @@ TestResults/
 !/Resources/Video/README.md
 
 # AwAUI probe: HarmonyOS HAP build outputs and NativeAOT staging
-/src/Tools/AwAUIProbe/App/entry/libs/
-/src/Tools/AwAUIProbe/App/entry/build/
-/src/Tools/AwAUIProbe/App/entry/.cxx/
-/src/Tools/AwAUIProbe/App/entry/oh_modules/
-/src/Tools/AwAUIProbe/App/build/
-/src/Tools/AwAUIProbe/App/.hvigor/
-/src/Tools/AwAUIProbe/App/oh_modules/
-/src/Tools/AwAUIProbe/App/oh-package-lock.json5
-/src/Tools/AwAUIProbe/App/entry/oh-package-lock.json5
-/src/Tools/AwAUIProbe/App/entry/src/main/resources/rawfile/
+/Tools/AwAUIProbe/App/entry/libs/
+/Tools/AwAUIProbe/App/entry/build/
+/Tools/AwAUIProbe/App/entry/.cxx/
+/Tools/AwAUIProbe/App/entry/oh_modules/
+/Tools/AwAUIProbe/App/build/
+/Tools/AwAUIProbe/App/.hvigor/
+/Tools/AwAUIProbe/App/oh_modules/
+/Tools/AwAUIProbe/App/oh-package-lock.json5
+/Tools/AwAUIProbe/App/entry/oh-package-lock.json5
+/Tools/AwAUIProbe/App/entry/src/main/resources/rawfile/

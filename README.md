@@ -87,11 +87,11 @@ src/
   Avalonia/LingFan.Media.UI.Avalonia.Android/  Android Vulkan bridge
   AwAUI/LingFan.Media.UI.AwAUI/                AwAUI host layer
   Maui/LingFan.Media.UI.Maui/                  .NET MAUI host layer
-  Tools/
-    AvaloniaTools/        Avalonia probes (shared/Desktop/Android/iOS heads)
-    AwAUIProbe/           HarmonyOS NEXT native probe (ArkTS XComponent + GLES + AwAUI GpuViewport)
-    AwAUITools/           AwAUI probes (Windows/Linux/macOS/Android/iOS heads + runner)
-    MauiTools/            LingFan.Media.MauiProbe (MAUI probe)
+Tools/
+  AvaloniaTools/        Avalonia probes (shared/Desktop/Android/iOS heads)
+  AwAUIProbe/           HarmonyOS NEXT native probe (ArkTS XComponent + GLES + AwAUI GpuViewport)
+  AwAUITools/           AwAUI probes (Windows/Linux/macOS/Android/iOS heads + runner)
+  MauiTools/            LingFan.Media.MauiProbe (MAUI probe)
 Test/
   LingFan.Media.UI.AwAUI.Tests/                 Unit tests (kept at the repository root, not under src/)
 LingFan.Media.UI.slnx                           Full solution: libraries + probes + tests
@@ -99,6 +99,8 @@ nuget.slnx                                      Release packing surface: the 4 U
 Directory.Build.props / Directory.Build.targets / Directory.Packages.props / global.json
 Targets/                                        Shared comment/quality gates, AOT toolchain pin, OpenHarmony AOT link
 ```
+
+`src/` contains only the UI libraries; probes and tests live at the repository root so the production surface stays analyzable.
 
 ## Build, test and pack
 
@@ -122,12 +124,12 @@ CI workflows:
 
 ## Probes and sample media
 
-The probe applications under `src/Tools/` are verification hosts (not shipped as packages). They exercise real GPU, compositor and device paths:
+The probe applications under `Tools/` are verification hosts (not shipped as packages). They exercise real GPU, compositor and device paths:
 
-- `src/Tools/AvaloniaTools` — Desktop, Android and iOS heads; the shared app embeds `Resources/Video/sample.mp4` as `Assets/sample.mp4` (AvaloniaResource), the iOS head bundles `Video/sample.mp4`.
-- `src/Tools/AwAUITools` — Windows, Linux, macOS, Android and iOS heads; defaults to `Resources/Video/sample2.mp4` (and uses `m1.mp4` / `tenbit_test.mp4` in some flows).
-- `src/Tools/MauiTools/LingFan.Media.MauiProbe` — MAUI probe; stages `Resources/Video/sample.mp4` as `Resources/Video/sample.mp4` (non-Apple targets) or `Video/sample.mp4` (Apple bundles).
-- `src/Tools/AwAUIProbe` — HarmonyOS NEXT HAP + NativeAOT library; copy `Resources/Video/m1.mp4` to `src/Tools/AwAUIProbe/App/entry/src/main/resources/rawfile/m1.mp4` before building the HAP (see its README).
+- `Tools/AvaloniaTools` — Desktop, Android and iOS heads; the shared app embeds `Resources/Video/sample.mp4` as `Assets/sample.mp4` (AvaloniaResource), the iOS head bundles `Video/sample.mp4`.
+- `Tools/AwAUITools` — Windows, Linux, macOS, Android and iOS heads; defaults to `Resources/Video/sample2.mp4` (and uses `m1.mp4` / `tenbit_test.mp4` in some flows).
+- `Tools/MauiTools/LingFan.Media.MauiProbe` — MAUI probe; stages `Resources/Video/sample.mp4` as `Resources/Video/sample.mp4` (non-Apple targets) or `Video/sample.mp4` (Apple bundles).
+- `Tools/AwAUIProbe` — HarmonyOS NEXT HAP + NativeAOT library; copy `Resources/Video/m1.mp4` to `Tools/AwAUIProbe/App/entry/src/main/resources/rawfile/m1.mp4` before building the HAP (see its README).
 
 **Sample videos are local-only and not committed**: `Resources/Video/*` is git-ignored in this repository. Place the files listed in [`Resources/Video/README.md`](./Resources/Video/README.md) there before building/running the probes that reference them.
 

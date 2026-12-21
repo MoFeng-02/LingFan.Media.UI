@@ -87,11 +87,11 @@ src/
   Avalonia/LingFan.Media.UI.Avalonia.Android/  Android Vulkan 引导桥
   AwAUI/LingFan.Media.UI.AwAUI/                AwAUI 宿主层
   Maui/LingFan.Media.UI.Maui/                  .NET MAUI 宿主层
-  Tools/
-    AvaloniaTools/        Avalonia 探针（共享/Desktop/Android/iOS 头）
-    AwAUIProbe/           HarmonyOS NEXT 原生探针（ArkTS XComponent + GLES + AwAUI GpuViewport）
-    AwAUITools/           AwAUI 探针（Windows/Linux/macOS/Android/iOS 头 + 公共 runner）
-    MauiTools/            LingFan.Media.MauiProbe（MAUI 探针）
+Tools/
+  AvaloniaTools/        Avalonia 探针（共享/Desktop/Android/iOS 头）
+  AwAUIProbe/           HarmonyOS NEXT 原生探针（ArkTS XComponent + GLES + AwAUI GpuViewport）
+  AwAUITools/           AwAUI 探针（Windows/Linux/macOS/Android/iOS 头 + 公共 runner）
+  MauiTools/            LingFan.Media.MauiProbe（MAUI 探针）
 Test/
   LingFan.Media.UI.AwAUI.Tests/                 单元测试（放仓库根目录，不在 src/ 下）
 LingFan.Media.UI.slnx                           完整解决方案：库 + 探针 + 测试
@@ -99,6 +99,8 @@ nuget.slnx                                      发布打包面：仅 4 个 UI �
 Directory.Build.props / Directory.Build.targets / Directory.Packages.props / global.json
 Targets/                                        共享注释/质量门禁、AOT 工具链钉版、OpenHarmony AOT 链接
 ```
+
+`src/` 只放 UI 库；探针与测试都放在仓库根目录，保持生产代码面干净、可分析。
 
 ## 构建、测试与打包
 
@@ -122,12 +124,12 @@ CI 工作流：
 
 ## 探针与样例媒体
 
-`src/Tools/` 下的探针是验证宿主（不随包发布），用来跑真实 GPU、合成器与设备链路：
+`Tools/` 下的探针是验证宿主（不随包发布），用来跑真实 GPU、合成器与设备链路：
 
-- `src/Tools/AvaloniaTools` —— Desktop / Android / iOS 头；共享应用把 `Resources/Video/sample.mp4` 以 AvaloniaResource 嵌为 `Assets/sample.mp4`，iOS 头打包为 `Video/sample.mp4`。
-- `src/Tools/AwAUITools` —— Windows / Linux / macOS / Android / iOS 头；默认用 `Resources/Video/sample2.mp4`（部分流程还用 `m1.mp4` / `tenbit_test.mp4`）。
-- `src/Tools/MauiTools/LingFan.Media.MauiProbe` —— MAUI 探针；把 `Resources/Video/sample.mp4` 放到 `Resources/Video/sample.mp4`（非 Apple 目标）或 `Video/sample.mp4`（Apple bundle）。
-- `src/Tools/AwAUIProbe` —— HarmonyOS NEXT HAP + NativeAOT 库；构建 HAP 前先把 `Resources/Video/m1.mp4` 拷到 `src/Tools/AwAUIProbe/App/entry/src/main/resources/rawfile/m1.mp4`（详见其 README）。
+- `Tools/AvaloniaTools` —— Desktop / Android / iOS 头；共享应用把 `Resources/Video/sample.mp4` 以 AvaloniaResource 嵌为 `Assets/sample.mp4`，iOS 头打包为 `Video/sample.mp4`。
+- `Tools/AwAUITools` —— Windows / Linux / macOS / Android / iOS 头；默认用 `Resources/Video/sample2.mp4`（部分流程还用 `m1.mp4` / `tenbit_test.mp4`）。
+- `Tools/MauiTools/LingFan.Media.MauiProbe` —— MAUI 探针；把 `Resources/Video/sample.mp4` 放到 `Resources/Video/sample.mp4`（非 Apple 目标）或 `Video/sample.mp4`（Apple bundle）。
+- `Tools/AwAUIProbe` —— HarmonyOS NEXT HAP + NativeAOT 库；构建 HAP 前先把 `Resources/Video/m1.mp4` 拷到 `Tools/AwAUIProbe/App/entry/src/main/resources/rawfile/m1.mp4`（详见其 README）。
 
 **样例视频只在本地使用、不入库**：本仓 `.gitignore` 忽略 `Resources/Video/*`。构建/运行引用它们的探针前，请按 [`Resources/Video/README.md`](./Resources/Video/README.md) 列出的文件名放到该目录。
 
