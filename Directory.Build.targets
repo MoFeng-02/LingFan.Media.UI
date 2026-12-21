@@ -1,0 +1,19 @@
+<Project>
+	<!-- 每包专属 README 打包规则。
+	     工程目录下的 Docs/README.md 打包进包根作为 README.md；
+	     没有该文件的工程继续使用 Directory.Build.props 引入的仓库根 README.md。
+	     用 Remove + Include 而非 Update：多目标工程（Maui）的 pack
+	     在外层构建执行，那里默认 None 通配尚未展开，Update 匹配不到任何项。 -->
+	<ItemGroup Condition="'$(IsPackable)' == 'true' And Exists('$(MSBuildProjectDirectory)/Docs/README.md')">
+		<None Remove="Docs\README.md" />
+		<None Include="Docs\README.md" Pack="true" PackagePath="README.md" />
+	</ItemGroup>
+
+	<!-- 发布包必须声明固定版本的 LingFan.Media.* NuGet 依赖；本地源码模式下的工程引用
+	     不应被误打进 nuspec。发布 workflow 已显式传 -p:UseLocalMediaProjects=false。 -->
+	<Target Name="RequireNuGetMediaDependenciesForPack"
+	        BeforeTargets="Pack"
+	        Condition="'$(IsPackable)' == 'true' And '$(UseLocalMediaProjects)' == 'true'">
+		<Error Text="Packing LingFan.Media.UI requires NuGet media dependencies. Re-run with -p:UseLocalMediaProjects=false (the release workflow sets this automatically)." />
+	</Target>
+</Project>

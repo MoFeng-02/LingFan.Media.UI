@@ -1,0 +1,91 @@
+<Project>
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<LangVersion>latest</LangVersion>
+
+		<IsAotCompatible>true</IsAotCompatible>
+
+		<EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+		<EnableAotAnalyzer>true</EnableAotAnalyzer>
+		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+		<SuppressTrimAnalysisWarnings>false</SuppressTrimAnalysisWarnings>
+		<TrimmerSingleWarn>false</TrimmerSingleWarn>
+
+		<!-- 全仓文档注释门禁：所有工程常规构建即校验 /// 的 cref 解析、param 完整性与 XML 结构
+		     （CS1570/CS1573/CS1574/CS1591/CS0419 等经 TreatWarningsAsErrors 升级为错误）。
+		     生成的 XML 文件是构建产物（bin/ 内，不入库）。 -->
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+	</PropertyGroup>
+
+	<!-- 媒体核心（LingFan.Media）依赖的两种来源。
+	     开发期：UseLocalMediaProjects=true，各工程用 ProjectReference 指向同级 LingFan.Media 的源码工程，
+	             不引用 NuGet 上的 LingFan.Media.* 包。
+	     发布期：UseLocalMediaProjects=false，各工程改用 PackageReference；版本由
+	             Directory.Packages.props 的 LingFanMediaVersion 单点控制，并写入 nuspec 依赖。
+	     默认：同级仓库存在时走本地源码，否则走 NuGet 固定版本；CI 发布 workflow 显式传 false。
+	     可在命令行用 -p:UseLocalMediaProjects=true|false 覆盖。 -->
+	<PropertyGroup>
+		<LingFanMediaRoot Condition="'$(LingFanMediaRoot)' == ''">$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', 'LingFan.Media'))</LingFanMediaRoot>
+		<UseLocalMediaProjects Condition="'$(UseLocalMediaProjects)' == '' And Exists('$(LingFanMediaRoot)src/Infrastructure/LingFan.Media.Abstractions/LingFan.Media.Abstractions.csproj')">true</UseLocalMediaProjects>
+		<UseLocalMediaProjects Condition="'$(UseLocalMediaProjects)' == ''">false</UseLocalMediaProjects>
+		<LingFanMediaVersion Condition="'$(LingFanMediaVersion)' == ''">0.3.1</LingFanMediaVersion>
+	</PropertyGroup>
+
+	<!-- ============================================================
+	     集中 NuGet 包品牌元数据
+	     作用：所有可打包的生产库在 `dotnet pack` 时自动带上
+	           LingFan.Media.UI 的 Logo / README / Apache-2.0 许可声明，
+	           无需每个 csproj 重复配置。仅对 IsPackable=true 生效。
+	     ============================================================ -->
+	<PropertyGroup>
+		<Authors>MoFeng-02</Authors>
+		<Company>MoFeng-02</Company>
+		<Product>LingFan.Media.UI</Product>
+		<Copyright>Copyright (c) 2026 MoFeng-02</Copyright>
+		<PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+		<PackageReadmeFile>README.md</PackageReadmeFile>
+		<PackageIcon>LingFan.icon.png</PackageIcon>
+		<RepositoryType>git</RepositoryType>
+		<RepositoryUrl>https://github.com/MoFeng-02/LingFan.Media.UI</RepositoryUrl>
+		<PackageProjectUrl>https://github.com/MoFeng-02/LingFan.Media.UI</PackageProjectUrl>
+		<PackageTags>dotnet;media;video;ui;avalonia;maui;awaui;aot;presentation</PackageTags>
+		<PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
+	</PropertyGroup>
+
+	<ItemGroup Condition="'$(IsPackable)' == 'true'">
+		<!-- 包说明：工程自带 Docs/README.md 时打包它（每包专属的上手说明），
+		     没有则回退到仓库根 README.md。两者在包内同名 README.md，
+		     故 PackageReadmeFile 恒为 README.md，无需按工程改写。
+		     注意：Docs/README.md 属于工程目录，由 SDK 默认 None 通配符收进；
+		     其打包元数据在 Directory.Build.targets 里补，因为通配符在 props 之后才展开。 -->
+		<None Include="$(MSBuildThisFileDirectory)README.md"
+		      Condition="!Exists('$(MSBuildProjectDirectory)/Docs/README.md')"
+		      Pack="true" PackagePath="\" />
+		<!-- 专用小尺寸包图标（由 logo/LingFan.png 生成，256x256） -->
+		<None Include="$(MSBuildThisFileDirectory)logo/LingFan.icon.png" Pack="true" PackagePath="\" />
+		<!-- Apache 合规随包文件（中英双语声明） -->
+		<None Include="$(MSBuildThisFileDirectory)LICENSE" Pack="true" PackagePath="\" />
+		<None Include="$(MSBuildThisFileDirectory)THIRD_PARTY_NOTICES.md" Pack="true" PackagePath="\" />
+		<None Include="$(MSBuildThisFileDirectory)THIRD_PARTY_NOTICES.zh.md" Pack="true" PackagePath="\" />
+	</ItemGroup>
+
+	<!-- AOT 工具链版本覆盖（仅 PublishAot 工程生效）：钉住已修复漏洞的 ILCompiler。
+	     经 CustomAfterMicrosoftCommonTargets 在 SDK BundledVersions 之后注入，见 Targets/Aot/ILCompilerVersion.targets -->
+	<PropertyGroup>
+		<CustomAfterMicrosoftCommonTargets>$(MSBuildThisFileDirectory)Targets\Aot\ILCompilerVersion.targets</CustomAfterMicrosoftCommonTargets>
+		<!-- 多目标工程（TargetFrameworks 非空）的外层构建走 CrossTargeting 链，
+		     不经过 CommonTargets 注入点；同一入口文件双链注入（防重入由垫片守卫保证）。 -->
+		<CustomAfterMicrosoftCommonCrossTargetingTargets>$(MSBuildThisFileDirectory)Targets\Aot\ILCompilerVersion.targets</CustomAfterMicrosoftCommonCrossTargetingTargets>
+	</PropertyGroup>
+
+	<!-- 安全补丁版本钉住：Microsoft.Extensions.Logging.Console 传递引入的
+	     System.Text.Json 11.0.0 有高危 CVE（CVE-2026-128145 / CVE-2026-136570，DoS）。
+	     顶层直接引用覆盖传递版本（NuGet 最近优先）；版本由 Directory.Packages.props
+	     中央管理。AvaloniaTools.iOS 是 wasm/ios 类头工程，框架自带 STJ 且禁显式引用（NU1510），
+	     仅该工程豁免（其 STJ 经 Avalonia 头包传递解析）。 -->
+	<ItemGroup Condition="'$(MSBuildProjectName)' != 'LingFan.Media.AvaloniaTools.iOS'">
+		<PackageReference Include="System.Text.Json" />
+	</ItemGroup>
+</Project>

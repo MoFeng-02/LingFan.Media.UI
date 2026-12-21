@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IsPackable>true</IsPackable>
+    <!-- 上游 AwAUI 只发布预发布版本（0.3.0-preview.2）；稳定版本号的本包引用它会被
+         NU5104 视为警告，并按仓库的警告即错误策略中断打包。依赖版本已由
+         Directory.Packages.props 锁定，在 AwAUI 发布稳定版前只对本工程抑制该警告。 -->
+    <NoWarn>$(NoWarn);NU5104</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(LingFanMediaRoot)src/Infrastructure/LingFan.Media.Abstractions/LingFan.Media.Abstractions.csproj" Condition="'$(UseLocalMediaProjects)' == 'true'" />
+    <PackageReference Include="LingFan.Media.Abstractions" Condition="'$(UseLocalMediaProjects)' != 'true'" />
+    <ProjectReference Include="$(LingFanMediaRoot)src/Infrastructure/LingFan.Media.Composition/LingFan.Media.Composition.csproj" Condition="'$(UseLocalMediaProjects)' == 'true'" />
+    <PackageReference Include="LingFan.Media.Composition" Condition="'$(UseLocalMediaProjects)' != 'true'" />
+    <ProjectReference Include="$(LingFanMediaRoot)src/GPUShare/LingFan.Media.GPUShare.D3D11/LingFan.Media.GPUShare.D3D11.csproj" Condition="'$(UseLocalMediaProjects)' == 'true'" />
+    <PackageReference Include="LingFan.Media.GPUShare.D3D11" Condition="'$(UseLocalMediaProjects)' != 'true'" />
+    <ProjectReference Include="$(LingFanMediaRoot)src/GPUShare/LingFan.Media.GPUShare.Android/LingFan.Media.GPUShare.Android.csproj" Condition="'$(UseLocalMediaProjects)' == 'true'" />
+    <PackageReference Include="LingFan.Media.GPUShare.Android" Condition="'$(UseLocalMediaProjects)' != 'true'" />
+    <ProjectReference Include="$(LingFanMediaRoot)src/GPUShare/LingFan.Media.GPUShare.Vulkan/LingFan.Media.GPUShare.Vulkan.csproj" Condition="'$(UseLocalMediaProjects)' == 'true'" />
+    <PackageReference Include="LingFan.Media.GPUShare.Vulkan" Condition="'$(UseLocalMediaProjects)' != 'true'" />
+    <ProjectReference Include="$(LingFanMediaRoot)src/Apple/LingFan.Media.Apple.Shared/LingFan.Media.Apple.Shared.csproj" Condition="'$(UseLocalMediaProjects)' == 'true'" />
+    <PackageReference Include="LingFan.Media.Apple.Shared" Condition="'$(UseLocalMediaProjects)' != 'true'" />
+    <ProjectReference Include="$(LingFanMediaRoot)src/Renderers/LingFan.Media.Renderers.Metal/LingFan.Media.Renderers.Metal.csproj" Condition="'$(UseLocalMediaProjects)' == 'true'" />
+    <PackageReference Include="LingFan.Media.Renderers.Metal" Condition="'$(UseLocalMediaProjects)' != 'true'" />
+    <ProjectReference Include="$(LingFanMediaRoot)src/Renderers/LingFan.Media.Renderers.Vulkan/LingFan.Media.Renderers.Vulkan.csproj" Condition="'$(UseLocalMediaProjects)' == 'true'" />
+    <PackageReference Include="LingFan.Media.Renderers.Vulkan" Condition="'$(UseLocalMediaProjects)' != 'true'" />
+    <PackageReference Include="AwAUI" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="LingFan.Media.UI.AwAUI.Tests" />
+  </ItemGroup>
+
+</Project>
