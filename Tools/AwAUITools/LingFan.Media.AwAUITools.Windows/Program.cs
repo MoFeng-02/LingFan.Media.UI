@@ -6,6 +6,7 @@ using LingFan.Media.Backends.MediaFoundation;
 using LingFan.Media.Composition;
 using LingFan.Media.Consumers;
 using LingFan.Media.Extensions;
+using LingFan.Media.Outputs.Wasapi;
 using LingFan.Media.Renderers.D3D11;
 using LingFan.Media.UI.AwAUI;
 using Microsoft.Extensions.DependencyInjection;
@@ -14,7 +15,7 @@ using Microsoft.Extensions.Logging;
 namespace LingFan.Media.AwAUITools;
 
 /// <summary>
-/// AwAUI Windows 演示工具入口：只负责装配 FFmpeg 解码、D3D11 共享设备、AwAUI 视频渲染器与桌面宿主。
+/// AwAUI Windows 演示工具入口：负责装配 FFmpeg 解码、D3D11 共享设备、WASAPI 音频输出、AwAUI 视频渲染器与桌面宿主。
 /// </summary>
 public static class Program
 {
@@ -87,8 +88,8 @@ public static class Program
         // 最后一个 IVideoRendererFactory，播放器与 VideoView 都选中这条通道。
         // 帧由管线经 VideoFrameAvailable 交给视图的渲染器，不创建 D3D11 SwapChain。
         media.AddD3D11Renderer();
+        media.AddWasapiOutput();
         media.AddAwAuiVideoRenderer();
-        media.AddSilentAudioOutput();
         return services;
     }
 

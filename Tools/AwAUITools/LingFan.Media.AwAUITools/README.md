@@ -17,6 +17,7 @@ dotnet run --project Tools/AwAUITools/LingFan.Media.AwAUITools.Windows/LingFan.M
 - `--kit-alternate` swaps to a reduced content fixture (no poster, one episode, smaller option sets) to check custom configuration.
 - `--shot-dir <dir> --duration <seconds>` captures `kit-<view>.png` and closes the window automatically.
 - Do not pass `--software` for normal runs: it forces AwAUI's CPU rasterizer, making the GPU video interop fall back to CPU bitmaps. Use it only when explicitly checking the software fallback.
+- The Windows head registers WASAPI output so the video is accompanied by real audio; volume and mute controls follow the player through the shared coalesced writer.
 
 ## Heads
 
