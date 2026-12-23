@@ -1,6 +1,6 @@
 # LingFan.Media.UI.Shared
 
-Host-agnostic integration core shared by the LingFan.Media UI hosts. It has no UI framework dependency and no platform-specific code; the host packages reference it transitively. It provides CPU software frame conversion, the player/renderer binding coordinator used by the video views, and audio analysis utilities.
+Host-agnostic integration core shared by the LingFan.Media UI hosts. It has no UI framework dependency and no platform-specific code; the host packages reference it transitively. It provides CPU software frame conversion, the player/renderer binding coordinator used by the video views, coalesced player volume writes, and audio analysis utilities.
 
 ## What it provides
 
@@ -9,6 +9,7 @@ Host-agnostic integration core shared by the LingFan.Media UI hosts. It has no U
 - `VideoViewBinder` — owns the binding between a view's `IMediaPlayer` and `IVideoRenderer`: player event subscriptions, loading-state mapping, the renderer fallback chain, renderer health handling and pipeline-thread frame forwarding.
 - `IVideoViewBinderHost` — the minimal hooks a view implements: render target, presentation gate, UI-thread dispatch, loading and renderer-change notifications, frame-presented notification and subtitle forwarding.
 - `VideoViewBinderOptions` — resolution order, renderer filter, fallback factory and health tracking.
+- `MediaVolumeWriter` — coalesces volume and mute targets for one `IMediaPlayer` onto a background serial writer, off the UI thread.
 - `Fft` — in-place radix-2 forward FFT and the next-power-of-two helper used to size the transform.
 - `PcmDownmix` — decodes interleaved 16-bit integer, 32-bit integer or 32-bit float PCM to mono float samples by averaging the channels.
 
@@ -104,6 +105,32 @@ binder.RefreshFrameSubscription(); // after CanPresent changes
 
 Threading: every member except `PresentFrame` (and the read-only `Renderer` / `ActiveFactoryType` properties) must be called on the UI thread. `PresentFrame` only reads an atomic renderer snapshot and does not touch subscription state. `IRendererHealth.Unhealthy` may arrive on any thread and is posted through `host.Post`.
 
+## Volume writes
+
+`MediaVolumeWriter` keeps high-frequency volume or mute changes off the UI thread. Some audio outputs (for example WASAPI) wait synchronously for their render thread inside the `Volume` setter, so writing on every slider pointer event can stall rendering. The writer keeps only the newest target and applies it on a background task; it never waits on the caller thread.
+
+```csharp
+using LingFan.Media.UI.Shared;
+
+var volume = new MediaVolumeWriter();   // default minimum interval between background writes is 40 ms
+volume.WriteFailed += (player, error) =
+{
+    // Raised on a background thread; marshal to the UI thread before touching UI state.
+};
+volume.Bind(player);
+
+volume.Set(0.35f, muted: false);        // safe to call for every pointer move
+volume.Bind(null);                      // switching or detaching drops pending targets for the old player
+```
+
+- **`Bind(player)`** — selects the only player this writer writes to. Switching to another player or `null` discards a queued target for the previous player; an already executing setter is allowed to finish. Calling it with the same player again is a no-op.
+- **`Set(volume, muted)`** — clamps `volume` to 0..1, ignores non-finite values by throwing `ArgumentOutOfRangeException`, and does nothing while unbound. The first target starts immediately; later targets replace any queued target and are applied serially, at least `minimumInterval` apart. Only `Volume` or `IsMuted` values that differ from the player's current values are assigned.
+- **`HasPendingWrites`** — true while a queued or executing target exists for the currently bound player. Hosts can use it to avoid copying a stale player value back into their controls during a pending write.
+- **`WriteFailed`** — reports property-setter exceptions with the affected player. The writer keeps running for later targets; a failed target is not retried automatically.
+- **`Dispose`** — unbinds, drops pending targets and makes further `Bind`/`Set` calls throw `ObjectDisposedException`. An in-flight setter still completes.
+
+All public members are thread-safe. The writer has no UI or platform dependency and does not touch seek, playback or rate commands. Construct it with a `minimumInterval` when a different cadence is needed; `TimeSpan.Zero` disables the extra wait between writes.
+
 ## Audio analysis
 
 `Fft` and `PcmDownmix` are stateless, synchronous, allocation-free helpers for host visualizers and spectrum displays.
@@ -127,4 +154,3 @@ Fft.Forward(real, imag);             // real and imag are overwritten with the f
 - **`Fft.Forward(real, imag)`** — in-place Cooley-Tukey radix-2 forward transform. `real` and `imag` must have the same length, which must be a positive power of two; otherwise it throws `ArgumentException` before touching either span. A length of one is a no-op.
 - **`Fft.NextPow2(value)`** — returns the smallest power of two greater than or equal to `value`, with a floor of 8. Values up to 2^30 are accepted; larger values throw `ArgumentOutOfRangeException`.
 - **`PcmDownmix.DecodeToMonoFloat(pcm, format, channels, destination)`** — supports `SampleFormat.S16` (normalized by 32768), `S32` (normalized by 2147483648) and `F32`; samples are averaged across `channels` (values below 1 are treated as mono). Only complete frames are read and at most `destination.Length` samples are written; trailing partial frames, trailing bytes and destination entries beyond the decoded frames are left untouched. An unsupported format writes nothing.
-

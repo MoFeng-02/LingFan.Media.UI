@@ -18,6 +18,7 @@ public sealed partial class MediaControl
             oldPlayer.PositionChanged -= OnPositionChanged;
         }
 
+        _volumeWriter.Bind(null);
         _player = newPlayer;
 
         if (newPlayer != null)
@@ -31,8 +32,12 @@ public sealed partial class MediaControl
             Volume = newPlayer.Volume;
             IsMuted = newPlayer.IsMuted;
             UpdatePlayButtonContent();
+            _volumeWriter.Bind(newPlayer);
         }
     }
+
+    private void OnVolumeWriteFailed(IMediaPlayer player, Exception error)
+        => System.Diagnostics.Debug.WriteLine($"音量写入失败（{player.GetType().Name}）：{error.GetBaseException().Message}");
 
     private void OnStateChanged(object? sender, MediaStateChangedEventArgs e)
     {

@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using LingFan.Media.UI.Shared;
 
 namespace LingFan.Media.UI.Avalonia;
 
@@ -24,6 +25,13 @@ public sealed partial class MediaControl : TemplatedControl
     private Button? _playButton;
     private Button? _fullscreenButton;
     private ProgressBar? _progressBar;
+    private readonly MediaVolumeWriter _volumeWriter = new();
+
+    /// <summary>创建播放控制条。</summary>
+    public MediaControl()
+    {
+        _volumeWriter.WriteFailed += OnVolumeWriteFailed;
+    }
 
     #region Events
 
@@ -223,6 +231,7 @@ public sealed partial class MediaControl : TemplatedControl
             _player = Player;
             _player.StateChanged += OnStateChanged;
             _player.PositionChanged += OnPositionChanged;
+            _volumeWriter.Bind(_player);
             UpdatePlayButtonContent();
         }
     }
@@ -232,6 +241,7 @@ public sealed partial class MediaControl : TemplatedControl
     {
         base.OnDetachedFromVisualTree(e);
 
+        _volumeWriter.Bind(null);
         // 从视觉树分离时取消订阅事件，防止内存泄漏（Player 可能是长生命周期对象）
         if (_player != null)
         {
@@ -250,13 +260,9 @@ public sealed partial class MediaControl : TemplatedControl
         {
             OnPlayerChanged(change.OldValue as IMediaPlayer, change.NewValue as IMediaPlayer);
         }
-        else if (change.Property == VolumeProperty && _player != null)
+        else if ((change.Property == VolumeProperty || change.Property == IsMutedProperty) && _player != null)
         {
-            _player.Volume = Volume;
-        }
-        else if (change.Property == IsMutedProperty && _player != null)
-        {
-            _player.IsMuted = IsMuted;
+            _volumeWriter.Set(Volume, IsMuted);
         }
     }
 }

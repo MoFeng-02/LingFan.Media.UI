@@ -31,7 +31,7 @@ LingFan.Media.UI.*  →  LingFan.Media.*（核心 NuGet 包）
 
 | 包 | 目标框架 | 提供什么 |
 | --- | --- | --- |
-| `LingFan.Media.UI.Shared` | `net10.0` | 宿主无关的集成内核：软件帧 CPU 转换（统一像素格式、色域矩阵与双线性色度上采样）、播放器/渲染器绑定协调（回退链、健康拉黑、帧订阅收敛）与音频分析（FFT 与 PCM 单声道下混）；被各宿主包传递引用 |
+| `LingFan.Media.UI.Shared` | `net10.0` | 宿主无关的集成内核：软件帧 CPU 转换（统一像素格式、色域矩阵与双线性色度上采样）、播放器/渲染器绑定协调（回退链、健康拉黑、帧订阅收敛）、播放器音量写入合并与音频分析（FFT 与 PCM 单声道下混）；被各宿主包传递引用 |
 | `LingFan.Media.UI.Avalonia` | `net10.0` | Avalonia 的 `VideoView`、配套控件（`MediaControl`、`AudioVisualizer`、进度/音量控件）、Skia CPU 呈现器与 Composition GPU 呈现器 |
 | `LingFan.Media.UI.Avalonia.Android` | `net10.0-android` | `UseLingFanMediaAndroidVulkan()`——让 Avalonia 合成器与视频管线共用一个 Android Vulkan 设备 |
 | `LingFan.Media.UI.AwAUI` | `net10.0` | AwAUI 的 `VideoView`、渲染桥接与各平台零拷贝呈现（D3D11、Metal、Android AHardwareBuffer → GLES、Vulkan 共享表面）及 CPU 回退，以及不含内置内容、绑定 `IMediaPlayer` 与 `IBufferManager` 的播放器区块（`VideoViewPlayer`）和弹幕控件（`DanmakuView`、`DanmakuOverlay`） |
@@ -84,7 +84,7 @@ dotnet pack   nuget.slnx -c Release --no-build   -p:UseLocalMediaProjects=false
 
 ```text
 src/
-  Shared/LingFan.Media.UI.Shared/              宿主无关的集成内核（软件帧 CPU 转换、播放器/渲染器绑定协调、音频分析）
+  Shared/LingFan.Media.UI.Shared/              宿主无关的集成内核（软件帧 CPU 转换、播放器/渲染器绑定协调、音量写入合并、音频分析）
   Avalonia/LingFan.Media.UI.Avalonia/          Avalonia 宿主层
   Avalonia/LingFan.Media.UI.Avalonia.Android/  Android Vulkan 引导桥
   AwAUI/LingFan.Media.UI.AwAUI/                AwAUI 宿主层
