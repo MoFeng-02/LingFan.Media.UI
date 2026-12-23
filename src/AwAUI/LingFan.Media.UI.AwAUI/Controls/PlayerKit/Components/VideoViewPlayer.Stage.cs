@@ -20,7 +20,7 @@ public sealed partial class VideoViewPlayer
             },
         };
         string series = string.IsNullOrWhiteSpace(content.SeriesTitle) ? string.Empty : content.SeriesTitle + " ";
-        stage.AriaLabel = $"可播放区域：{series}第 {episode.Number} 集 {episode.Title}";
+        stage.AriaLabel = Localization.StageAria(series, episode);
         stage.Attributes["data-aspect"] = player.AspectLabel;
 
         if (_stageFactory is { } factory)
@@ -38,7 +38,7 @@ public sealed partial class VideoViewPlayer
         }
         stage.Children.Add(new Div { Class = "lf-stage__wash" });
         stage.Children.Add(new Div { Class = "lf-stage__grain" });
-        stage.Children.Add(PlayerKitNodes.StageChrome(player.PlaybackState.Value, content));
+        stage.Children.Add(PlayerKitNodes.StageChrome(player.PlaybackState.Value, content, Localization));
 
         if (danmaku is not null)
         {
@@ -50,7 +50,7 @@ public sealed partial class VideoViewPlayer
         {
             Id = "resumeBtn",
             Class = "lf-stage__resume",
-            AriaLabel = $"继续播放 {episode.Title}",
+            AriaLabel = Localization.ResumeAria(episode.Title),
             OnClick = e =>
             {
                 e.StopPropagation();
@@ -64,7 +64,7 @@ public sealed partial class VideoViewPlayer
                     Class = "lf-stage__resume-icon",
                     Children = [PlayerKitNodes.Icon(PlayerKitIcons.Play)],
                 },
-                new Span("继续播放"),
+                new Span(Localization.Resume),
             ],
         };
         stage.Children.Add(resume);

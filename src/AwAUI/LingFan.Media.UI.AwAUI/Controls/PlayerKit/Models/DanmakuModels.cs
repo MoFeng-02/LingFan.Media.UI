@@ -58,6 +58,6 @@ public sealed record DanmakuItem(
     bool IsOwn = false,
     double DelaySeconds = 0,
     double? WideDelaySeconds = null,
-    double BaseDurationSeconds = 24,
+    double BaseDurationSeconds = DanmakuDefaults.DefaultBaseDurationSeconds,
     bool IsFresh = false,
     bool IsStill = false);

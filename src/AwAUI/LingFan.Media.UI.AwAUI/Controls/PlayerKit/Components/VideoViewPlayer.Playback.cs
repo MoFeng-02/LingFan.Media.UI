@@ -1,6 +1,7 @@
 using AwAUI.Platform;
 using AwAUI.Threading;
 using AwAUI.UI;
+using LingFan.Media.UI.Shared;
 
 namespace LingFan.Media.UI.AwAUI;
 
@@ -9,6 +10,7 @@ public sealed partial class VideoViewPlayer
     private IMediaPlayer? _attachedPlayer;
     private IBufferManager? _attachedBuffer;
     private IDispatcher? _dispatcher;
+    private readonly MediaVolumeWriter _volumeWriter = new();
 
     private void AttachPlayer(IMediaPlayer? next, UIRoot root)
     {
@@ -20,6 +22,7 @@ public sealed partial class VideoViewPlayer
             return;
         }
 
+        _volumeWriter.Bind(null);
         if (_attachedPlayer is { } previous)
         {
             previous.StateChanged -= OnPlayerStateChanged;
@@ -28,6 +31,7 @@ public sealed partial class VideoViewPlayer
         }
 
         _attachedPlayer = next;
+        _volumeWriter.Bind(next);
         if (next is null)
             return;
         next.StateChanged += OnPlayerStateChanged;
@@ -60,6 +64,7 @@ public sealed partial class VideoViewPlayer
 
     private void DetachMedia()
     {
+        _volumeWriter.Bind(null);
         if (_attachedPlayer is { } player)
         {
             player.StateChanged -= OnPlayerStateChanged;
@@ -79,7 +84,8 @@ public sealed partial class VideoViewPlayer
         _player.SetDurationSeconds(player.Duration.TotalSeconds);
         _player.SetPositionSeconds(player.Position.TotalSeconds);
         _player.SetPlaybackState(player.State);
-        _player.ApplyVolume(player.Volume, player.IsMuted);
+        if (!_volumeWriter.HasPendingWrites)
+            _player.ApplyVolume(player.Volume, player.IsMuted);
         _player.ApplyPlaybackRate(player.PlaybackRate);
         OnPlaybackStateChanged();
     }
@@ -97,8 +103,12 @@ public sealed partial class VideoViewPlayer
     {
         PostToUi(() =>
         {
-            if (ReferenceEquals(sender, _attachedPlayer))
-                _player.SetPositionSeconds(position.TotalSeconds);
+            if (!ReferenceEquals(sender, _attachedPlayer) || sender is not IMediaPlayer player)
+                return;
+            // 结束态固定在时长处；迟到的进度事件在界面线程采样播放器当前位置，不能回写事件携带的旧值。
+            if (player.State == MediaState.Ended)
+                return;
+            _player.SetPositionSeconds(player.Position.TotalSeconds);
         });
     }
 
@@ -107,7 +117,7 @@ public sealed partial class VideoViewPlayer
         PostToUi(() =>
         {
             if (ReferenceEquals(sender, _attachedPlayer))
-                _player.ShowToast("播放出错");
+                _player.ShowToast(Localization.PlaybackError);
         });
     }
 
@@ -159,7 +169,7 @@ public sealed partial class VideoViewPlayer
     private void ReportPlaybackError(Exception error)
     {
         System.Diagnostics.Debug.WriteLine(error.GetBaseException().Message);
-        _player.ShowToast("播放操作失败");
+        _player.ShowToast(Localization.PlaybackActionFailed);
     }
 
     private void TogglePlayback()
@@ -192,13 +202,13 @@ public sealed partial class VideoViewPlayer
     private void RewindPlayback()
     {
         SeekBy(-PlayerDefaults.SkipSeconds);
-        _player.ShowToast("快退 10 秒");
+        _player.ShowToast(Localization.Rewind);
     }
 
     private void ForwardPlayback()
     {
         SeekBy(PlayerDefaults.SkipSeconds);
-        _player.ShowToast("快进 10 秒");
+        _player.ShowToast(Localization.Forward);
     }
 
     private void ChangeSpeed(double value)
@@ -236,21 +246,10 @@ public sealed partial class VideoViewPlayer
 
     private void ChangeVolume(double percent)
     {
-        double next = PlayerDefaults.Clamp(percent / 100.0, 0, 1);
+        double next = PlayerDefaults.Clamp(percent / PlayerDefaults.PercentScale, 0, 1);
         bool muted = next <= PlayerDefaults.MuteThreshold;
-        if (_attachedPlayer is { } player)
-        {
-            try
-            {
-                player.Volume = (float)next;
-                player.IsMuted = muted;
-            }
-            catch (Exception ex)
-            {
-                ReportPlaybackError(ex);
-            }
-        }
         _player.SetVolumeState(next, muted);
+        _volumeWriter.Set((float)next, muted);
     }
 
     private void ToggleMutePlayback()
@@ -261,15 +260,24 @@ public sealed partial class VideoViewPlayer
             double restore = _player.Volume.Value <= PlayerDefaults.MuteThreshold
                 ? _player.RestoreVolume
                 : _player.Volume.Value;
-            ChangeVolume(restore * 100);
-            if (_attachedPlayer is { } player)
-                player.IsMuted = false;
-            _player.ShowToast($"音量 {(int)Math.Round(restore * 100)}%");
+            ChangeVolume(restore * PlayerDefaults.PercentScale);
+            _player.ShowToast(Localization.VolumeToast(
+                (int)Math.Round(restore * PlayerDefaults.PercentScale)));
             return;
         }
         _player.SetMuted(true);
-        if (_attachedPlayer is { } attached)
-            attached.IsMuted = true;
-        _player.ShowToast("已静音");
+        _volumeWriter.Set((float)_player.Volume.Value, muted: true);
+        _player.ShowToast(Localization.Muted);
+    }
+
+    private void OnVolumeWriteFailed(IMediaPlayer player, Exception error)
+    {
+        PostToUi(() =>
+        {
+            if (!ReferenceEquals(_attachedPlayer, player))
+                return;
+            ReportPlaybackError(error);
+            SyncPlayerState(player);
+        });
     }
 }

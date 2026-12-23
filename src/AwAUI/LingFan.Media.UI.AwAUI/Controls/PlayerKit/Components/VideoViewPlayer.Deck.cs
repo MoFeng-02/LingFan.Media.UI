@@ -7,7 +7,7 @@ public sealed partial class VideoViewPlayer
     private Div BuildConsole(PlayerContent content, DanmakuController? danmaku, bool danmakuMode, PlayerEpisode episode)
     {
         string prefix = string.IsNullOrWhiteSpace(content.SeriesTitle) ? string.Empty : content.SeriesTitle + " · ";
-        var episodeLabel = new Span($"{prefix}第 {episode.Number} 集");
+        var episodeLabel = new Span(prefix + Localization.EpisodeBadge(episode));
         episodeLabel.Attributes["data-episode-label"] = string.Empty;
         var eyebrow = new Div
         {
@@ -34,7 +34,7 @@ public sealed partial class VideoViewPlayer
         }
 
         var deck = new Div { Class = "lf-deck", Ref = _deckRef };
-        deck.AriaLabel = danmakuMode ? "弹幕控制坞" : "播放控制坞";
+        deck.AriaLabel = danmakuMode ? Localization.DanmakuDock : Localization.PlaybackDock;
         deck.Attributes["data-mode"] = danmakuMode ? "danmaku" : "playback";
 
         if (danmakuMode && danmaku is not null)

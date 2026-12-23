@@ -11,7 +11,7 @@ public sealed partial class DanmakuController
     {
         On.Value = on;
         Error.Value = string.Empty;
-        ShowToast(on ? "弹幕已开启" : "弹幕已关闭");
+        ShowToast(on ? Localization.DanmakuEnabledToast : Localization.DanmakuDisabledToast);
     }
 
     /// <summary>展开或收起设置面板。</summary>
@@ -31,7 +31,7 @@ public sealed partial class DanmakuController
     public void SetSize(DanmakuSize size)
     {
         Size.Value = size;
-        ShowToast($"字号 · {DanmakuDefaults.Label(size)}");
+        ShowToast(Localization.DanmakuSizeToast(size));
     }
 
     /// <summary>设置速度档位并提示结果。</summary>
@@ -39,7 +39,7 @@ public sealed partial class DanmakuController
     public void SetSpeed(DanmakuSpeed speed)
     {
         Speed.Value = speed;
-        ShowToast($"速度 · {DanmakuDefaults.Label(speed)}");
+        ShowToast(Localization.DanmakuSpeedToast(speed));
     }
 
     /// <summary>设置显示区域并提示结果。</summary>
@@ -47,7 +47,7 @@ public sealed partial class DanmakuController
     public void SetArea(DanmakuArea area)
     {
         Area.Value = area;
-        ShowToast($"显示区域 · {DanmakuDefaults.Label(area)}");
+        ShowToast(Localization.DanmakuAreaToast(area));
     }
 
 }

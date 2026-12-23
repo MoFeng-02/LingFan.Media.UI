@@ -9,16 +9,40 @@ internal sealed class FakeMediaPlayer : IMediaPlayer
     private TimeSpan _position;
     private TimeSpan _duration;
     private float _volume = 1f;
-    private bool _isMuted;
+    private int _isMuted;
+    private int _volumeWrites;
+    private int _muteWrites;
     private float _playbackRate = 1f;
 
     internal List<string> Commands { get; } = [];
+    internal TimeSpan VolumeWriteDelay { get; set; }
+    internal int VolumeWrites => Volatile.Read(ref _volumeWrites);
+    internal int MuteWrites => Volatile.Read(ref _muteWrites);
 
     public MediaState State => _state;
     public TimeSpan Position => _position;
     public TimeSpan Duration => _duration;
-    public float Volume { get => _volume; set => _volume = value; }
-    public bool IsMuted { get => _isMuted; set => _isMuted = value; }
+    public float Volume
+    {
+        get => Volatile.Read(ref _volume);
+        set
+        {
+            Interlocked.Increment(ref _volumeWrites);
+            TimeSpan delay = VolumeWriteDelay;
+            if (delay > TimeSpan.Zero)
+                Thread.Sleep(delay);
+            Volatile.Write(ref _volume, value);
+        }
+    }
+    public bool IsMuted
+    {
+        get => Volatile.Read(ref _isMuted) != 0;
+        set
+        {
+            Interlocked.Increment(ref _muteWrites);
+            Volatile.Write(ref _isMuted, value ? 1 : 0);
+        }
+    }
     public float PlaybackRate { get => _playbackRate; set => _playbackRate = value; }
     public ProcessingMode Mode { get; set; }
     public IMediaSession? Session => null;
@@ -42,7 +66,7 @@ internal sealed class FakeMediaPlayer : IMediaPlayer
         _duration = duration;
         _position = position;
         _volume = volume;
-        _isMuted = muted;
+        _isMuted = muted ? 1 : 0;
         _playbackRate = playbackRate;
         SetState(state);
     }

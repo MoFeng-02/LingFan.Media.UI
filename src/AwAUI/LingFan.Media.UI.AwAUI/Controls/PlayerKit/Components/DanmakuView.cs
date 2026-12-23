@@ -72,7 +72,7 @@ public sealed partial class DanmakuView : Component
         PlayerContent? content = Content;
         bool on = controller.On.Value;
         var shell = new Div { Id = "dmShell", Class = "dm-shell" };
-        shell.AriaLabel = string.IsNullOrWhiteSpace(content?.SeriesTitle) ? "弹幕组件" : $"弹幕组件：{content.SeriesTitle}";
+        shell.AriaLabel = controller.Localization.DanmakuComponentAria(content?.SeriesTitle);
         shell.Attributes["data-on"] = on ? "true" : "false";
         shell.Attributes["data-area"] = DanmakuDefaults.CssKey(controller.Area.Value);
 
@@ -88,7 +88,7 @@ public sealed partial class DanmakuView : Component
         }
         stage.Children.Add(new Div { Class = "lf-stage__wash" });
         stage.Children.Add(new Div { Class = "lf-stage__grain" });
-        stage.Children.Add(PlayerKitNodes.StageChrome(MediaState.Playing, content));
+        stage.Children.Add(PlayerKitNodes.StageChrome(MediaState.Playing, content, controller.Localization));
         stage.Children.Add(DanmakuViews.BuildLayer(controller));
         stage.Children.Add(PlayerKitNodes.Toast("dmToast", controller.Toast.Value));
 

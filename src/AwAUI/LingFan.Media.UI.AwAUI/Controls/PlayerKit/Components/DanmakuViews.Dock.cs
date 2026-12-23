@@ -12,8 +12,8 @@ internal static partial class DanmakuViews
             Children =
             [
                 new Span { Class = "dm-heading__mark" },
-                new Text("弹幕") { Class = "dm-heading__title" },
-                new Span($"{controller.Count.Value} 条弹幕") { Id = "dmCount", Class = "dm-heading__count" },
+                new Text(controller.Localization.DanmakuHeading) { Class = "dm-heading__title" },
+                new Span(controller.Localization.DanmakuCount(controller.Count.Value)) { Id = "dmCount", Class = "dm-heading__count" },
             ],
         };
 

@@ -11,24 +11,32 @@ internal static class PlayerDefaults
     internal const double MuteThreshold = 0.001;
     internal const int ToastDurationMs = 1700;
     internal const double SkipSeconds = 10;
+    internal const double DefaultVolume = 1;
+    internal const double DefaultPlaybackRate = 1;
+    internal const double PercentScale = 100.0;
+    internal const double VolumeKeyStep = 5;
+    internal const double VolumePageStep = 10;
+    internal const double ScrubKeyStepSeconds = 5;
+    internal const double ScrubPageStepSeconds = 30;
+    internal const long NoPointerId = -1;
+    internal const int SecondsPerMinute = 60;
+    internal const int SecondsPerHour = 3600;
+    internal static readonly IReadOnlyList<double> DefaultSpeedSteps = Array.AsReadOnly(
+        new double[] { 0.75, DefaultPlaybackRate, 1.25, 1.5, 2 });
+    internal static readonly string SkipGlyph = ((int)SkipSeconds).ToString(CultureInfo.InvariantCulture);
     internal static readonly TimeSpan DesktopAutoHideDelay = TimeSpan.FromSeconds(2);
     internal static readonly TimeSpan TouchAutoHideDelay = TimeSpan.FromSeconds(3);
-
-    internal static string StatusText(MediaState state) => state switch
-    {
-        MediaState.Playing => "正在播放",
-        MediaState.Opening or MediaState.Buffering => "缓冲中",
-        MediaState.Error => "播放出错",
-        MediaState.Ended => "播放结束",
-        _ => "已暂停",
-    };
 
     internal static string SpeedLabel(double speed) =>
         string.Create(CultureInfo.InvariantCulture, $"{speed:0.0#}×");
 
     internal static double Clamp(double value, double min, double max) => Math.Min(max, Math.Max(min, value));
 
-    internal static PlayerChapterInfo ChapterAt(IReadOnlyList<PlayerChapter> chapters, double time, double duration)
+    internal static PlayerChapterInfo ChapterAt(
+        IReadOnlyList<PlayerChapter> chapters,
+        double time,
+        double duration,
+        PlayerLocalization localization)
     {
         if (chapters.Count == 0)
             return new PlayerChapterInfo(0, string.Empty, string.Empty);
@@ -41,16 +49,18 @@ internal static class PlayerDefaults
                 active = index;
         }
         PlayerChapter chapter = chapters[active];
-        string label = string.IsNullOrEmpty(chapter.Title) ? string.Empty : $"第 {active + 1} 章 · {chapter.Title}";
+        string label = string.IsNullOrEmpty(chapter.Title)
+            ? string.Empty
+            : localization.ChapterLabel(active + 1, chapter.Title);
         return new PlayerChapterInfo(active, chapter.Title, label);
     }
 
     internal static string FormatTime(double totalSeconds)
     {
         int seconds = Math.Max(0, (int)Math.Floor(totalSeconds));
-        int hours = seconds / 3600;
-        int minutes = seconds % 3600 / 60;
-        int remainder = seconds % 60;
+        int hours = seconds / SecondsPerHour;
+        int minutes = seconds % SecondsPerHour / SecondsPerMinute;
+        int remainder = seconds % SecondsPerMinute;
         return hours > 0
             ? string.Create(CultureInfo.InvariantCulture, $"{hours}:{minutes:00}:{remainder:00}")
             : string.Create(CultureInfo.InvariantCulture, $"{minutes:00}:{remainder:00}");

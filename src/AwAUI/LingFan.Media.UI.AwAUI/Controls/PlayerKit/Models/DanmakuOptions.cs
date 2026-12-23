@@ -10,10 +10,10 @@ public sealed record DanmakuOptions
     public int? InitialCount { get; init; }
 
     /// <summary>输入上限字符数，默认 40。</summary>
-    public int MaxLength { get; init; } = 40;
+    public int MaxLength { get; init; } = DanmakuDefaults.DefaultMaxLength;
 
     /// <summary>初始弹幕层不透明度百分比（40 到 100），默认 92。</summary>
-    public int InitialOpacity { get; init; } = 92;
+    public int InitialOpacity { get; init; } = DanmakuDefaults.DefaultInitialOpacity;
 
     /// <summary>初始字号档位。</summary>
     public DanmakuSize InitialSize { get; init; } = DanmakuSize.Standard;

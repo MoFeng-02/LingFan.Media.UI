@@ -117,7 +117,7 @@ public sealed class PlayerKitHeadlessTests
     }
 
     [Fact]
-    public void PlayerBlock_ForwardsTransportAndVolumeCommandsToRealPlayer()
+    public async Task PlayerBlock_ForwardsTransportAndVolumeCommandsToRealPlayer()
     {
         FakeMediaPlayer player = Player();
         using var host = new HeadlessTestHost(new VideoViewPlayer
@@ -141,17 +141,88 @@ public sealed class PlayerKitHeadlessTests
         host.FindByClass("lf-time__now")!.TextContent.Should().Be("01:40");
 
         host.ClickPoint(HeadlessTestHost.Ratio(host.Find("volumeRange")!, 0.25f, 0.5f));
+        await WaitUntilAsync(() => Math.Abs(((double)player.Volume) - 0.25) < 0.01);
         ((double)player.Volume).Should().BeApproximately(0.25, 0.01);
         host.Find("volumeRange")!.GetAttribute("aria-valuetext").Should().Be("25%");
 
         host.Click(host.Find("volumeBtn")!);
+        await WaitUntilAsync(() => player.IsMuted);
         player.IsMuted.Should().BeTrue();
         host.Click(host.Find("volumeBtn")!);
+        await WaitUntilAsync(() => !player.IsMuted);
         player.IsMuted.Should().BeFalse();
 
         host.Click(host.Find("speedBtn")!);
         ((double)player.PlaybackRate).Should().BeApproximately(1.25, 0.001);
         host.Find("speedBtn")!.TextContent.Should().Be("1.25×");
+    }
+
+    [Fact]
+    public async Task PlayerBlock_VolumeDragDoesNotBlockUiAndCoalescesPlayerWrites()
+    {
+        FakeMediaPlayer player = Player();
+        player.VolumeWriteDelay = TimeSpan.FromMilliseconds(80);
+        using var host = new HeadlessTestHost(new VideoViewPlayer
+        {
+            Content = Content(),
+            Settings = Settings(),
+            Player = player,
+        });
+        Element slider = host.Find("volumeRange")!;
+        var start = HeadlessTestHost.Ratio(slider, 0.9f, 0.5f);
+        var end = HeadlessTestHost.Ratio(slider, 0.2f, 0.5f);
+
+        var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+        host.Window.SendPointer(new RawPointerEvent(
+            RawPointerEventType.Down, PointerType.Mouse, 1, start,
+            PointerButtons.Left, PointerButtons.Left, KeyModifiers.None, TimeSpan.Zero, 1, 0, 0, false));
+        for (int step = 1; step <= 30; step++)
+        {
+            float ratio = 0.9f + (0.2f - 0.9f) * step / 30f;
+            var position = HeadlessTestHost.Ratio(slider, ratio, 0.5f);
+            host.Window.SendPointer(new RawPointerEvent(
+                RawPointerEventType.Move, PointerType.Mouse, 1, position,
+                PointerButtons.Left, PointerButtons.None, KeyModifiers.None, TimeSpan.Zero, 1, 0, 0, false));
+        }
+        host.Window.SendPointer(new RawPointerEvent(
+            RawPointerEventType.Up, PointerType.Mouse, 1, end,
+            PointerButtons.Left, PointerButtons.None, KeyModifiers.None, TimeSpan.Zero, 1, 0, 0, false));
+        host.Frame();
+        stopwatch.Stop();
+
+        stopwatch.Elapsed.Should().BeLessThan(TimeSpan.FromMilliseconds(900));
+        await WaitUntilAsync(() => Math.Abs(((double)player.Volume) - 0.2) < 0.02);
+        await Task.Delay(60, TestContext.Current.CancellationToken);
+        player.VolumeWrites.Should().BeLessThan(5);
+        player.MuteWrites.Should().Be(0);
+        slider.GetAttribute("aria-valuetext").Should().Be("20%");
+    }
+
+    [Fact]
+    public void PlayerBlock_EndedFillsProgressAndIgnoresLatePositionEvents()
+    {
+        FakeMediaPlayer player = Player();
+        using var host = new HeadlessTestHost(new VideoViewPlayer
+        {
+            Content = Content(),
+            Settings = Settings(),
+            Player = player,
+        });
+        player.Advance(TimeSpan.FromSeconds(150));
+        player.SetState(MediaState.Ended);
+        host.Frame();
+        player.Advance(TimeSpan.FromSeconds(-0.5));
+        host.Frame();
+
+        Element fill = host.FindByClass("lf-scrub__fill")!;
+        Element track = host.FindByClass("lf-scrub__track")!;
+        ((double)fill.GetBoundingRect().Width / track.GetBoundingRect().Width).Should().BeApproximately(1.0, 0.01);
+        host.FindByClass("lf-time__now")!.TextContent.Should().Be("03:20");
+        host.Find("scrub")!.GetAttribute("aria-valuetext").Should().StartWith("03:20");
+
+        player.Initialize(TimeSpan.FromSeconds(200), TimeSpan.Zero, MediaState.Playing, 0.7f);
+        host.Frame();
+        host.FindByClass("lf-time__now")!.TextContent.Should().Be("00:00");
     }
 
     [Fact]
@@ -332,6 +403,17 @@ public sealed class PlayerKitHeadlessTests
             host.Frame();
             host.Frame(12);
             root.HasClass("is-chrome-hidden").Should().BeTrue();
+        }
+    }
+
+    private static async Task WaitUntilAsync(Func<bool> condition)
+    {
+        var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+        while (!condition())
+        {
+            if (stopwatch.Elapsed > TimeSpan.FromSeconds(5))
+                throw new TimeoutException("Condition was not reached within five seconds.");
+            await Task.Delay(10, TestContext.Current.CancellationToken);
         }
     }
 }
