@@ -1,0 +1,239 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="暮色海面，灯塔亮起，一艘珊瑚色帆船驶向归途">
+  <defs>
+    <linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="560">
+      <stop offset="0" stop-color="#031013"/>
+      <stop offset="0.3" stop-color="#08222b"/>
+      <stop offset="0.56" stop-color="#163e49"/>
+      <stop offset="0.72" stop-color="#65575a"/>
+      <stop offset="0.86" stop-color="#cf805e"/>
+      <stop offset="1" stop-color="#f6bd85"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff1d4" stop-opacity="0.95"/>
+      <stop offset="0.32" stop-color="#ffc78c" stop-opacity="0.6"/>
+      <stop offset="0.68" stop-color="#ff9562" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#ff8a64" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sunDisc" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff6e2"/>
+      <stop offset="0.62" stop-color="#ffe0af"/>
+      <stop offset="1" stop-color="#ffc084"/>
+    </linearGradient>
+    <linearGradient id="sea" gradientUnits="userSpaceOnUse" x1="0" y1="540" x2="0" y2="900">
+      <stop offset="0" stop-color="#6b5a52"/>
+      <stop offset="0.06" stop-color="#294a4e"/>
+      <stop offset="0.24" stop-color="#12363d"/>
+      <stop offset="0.58" stop-color="#0a2126"/>
+      <stop offset="1" stop-color="#041011"/>
+    </linearGradient>
+    <linearGradient id="cliffFar" gradientUnits="userSpaceOnUse" x1="0" y1="410" x2="0" y2="570">
+      <stop offset="0" stop-color="#16353b"/>
+      <stop offset="1" stop-color="#0a2025"/>
+    </linearGradient>
+    <linearGradient id="cliffNear" gradientUnits="userSpaceOnUse" x1="0" y1="450" x2="0" y2="900">
+      <stop offset="0" stop-color="#0b2225"/>
+      <stop offset="0.55" stop-color="#071618"/>
+      <stop offset="1" stop-color="#040c0d"/>
+    </linearGradient>
+    <linearGradient id="tower" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#061213"/>
+      <stop offset="0.62" stop-color="#0c2022"/>
+      <stop offset="0.86" stop-color="#2c3d3b"/>
+      <stop offset="1" stop-color="#8a5a47"/>
+    </linearGradient>
+    <linearGradient id="beam" gradientUnits="userSpaceOnUse" x1="316" y1="272" x2="1400" y2="280">
+      <stop offset="0" stop-color="#ffe0a8" stop-opacity="0.46"/>
+      <stop offset="0.45" stop-color="#ffd39a" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#ffd39a" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="sailMain" gradientUnits="userSpaceOnUse" x1="1030" y1="452" x2="1092" y2="578">
+      <stop offset="0" stop-color="#ffd0a6"/>
+      <stop offset="0.42" stop-color="#ff9a72"/>
+      <stop offset="1" stop-color="#e46647"/>
+    </linearGradient>
+    <linearGradient id="sailJib" gradientUnits="userSpaceOnUse" x1="950" y1="468" x2="1004" y2="574">
+      <stop offset="0" stop-color="#fbe9cb"/>
+      <stop offset="0.6" stop-color="#e8c9a2"/>
+      <stop offset="1" stop-color="#b48a6d"/>
+    </linearGradient>
+    <linearGradient id="haze" gradientUnits="userSpaceOnUse" x1="0" y1="520" x2="0" y2="570">
+      <stop offset="0" stop-color="#ffc58c" stop-opacity="0"/>
+      <stop offset="0.6" stop-color="#ffc58c" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#ffc58c" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="vignette" cx="0.5" cy="0.48" r="0.75">
+      <stop offset="0.5" stop-color="#020908" stop-opacity="0"/>
+      <stop offset="1" stop-color="#020908" stop-opacity="0.6"/>
+    </radialGradient>
+    <radialGradient id="lampGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff0c4" stop-opacity="0.95"/>
+      <stop offset="0.35" stop-color="#ffd089" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#ffb46e" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="blur4" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="4"/></filter>
+    <filter id="blur8" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="8"/></filter>
+    <filter id="blur16" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="16"/></filter>
+    <filter id="blur24" x="-40%" y="-80%" width="180%" height="260%"><feGaussianBlur stdDeviation="24"/></filter>
+  </defs>
+
+  <!-- 天空与星 -->
+  <rect width="1600" height="560" fill="url(#sky)"/>
+  <g fill="#f5f1e6">
+    <circle cx="96" cy="74" r="1.3" opacity="0.5"/>
+    <circle cx="184" cy="128" r="1" opacity="0.4"/>
+    <circle cx="266" cy="58" r="1.5" opacity="0.55"/>
+    <circle cx="352" cy="112" r="1" opacity="0.32"/>
+    <circle cx="460" cy="68" r="1.2" opacity="0.42"/>
+    <circle cx="592" cy="140" r="1" opacity="0.3"/>
+    <circle cx="668" cy="82" r="1.4" opacity="0.4"/>
+    <circle cx="760" cy="48" r="1" opacity="0.3"/>
+    <circle cx="1438" cy="92" r="1.2" opacity="0.36"/>
+    <circle cx="1520" cy="150" r="1" opacity="0.28"/>
+    <circle cx="1340" cy="64" r="1" opacity="0.3"/>
+  </g>
+
+  <!-- 高空云层 -->
+  <g filter="url(#blur24)">
+    <ellipse cx="230" cy="138" rx="330" ry="42" fill="#020c10" opacity="0.62"/>
+    <ellipse cx="610" cy="192" rx="380" ry="34" fill="#05161c" opacity="0.55"/>
+    <ellipse cx="1290" cy="112" rx="360" ry="38" fill="#041318" opacity="0.55"/>
+    <ellipse cx="1040" cy="244" rx="420" ry="26" fill="#183c44" opacity="0.46"/>
+  </g>
+  <!-- 地平线暖云 -->
+  <g filter="url(#blur16)">
+    <ellipse cx="390" cy="478" rx="380" ry="16" fill="#ffb07b" opacity="0.25"/>
+    <ellipse cx="1180" cy="446" rx="420" ry="13" fill="#ffd09b" opacity="0.38"/>
+    <ellipse cx="860" cy="508" rx="520" ry="14" fill="#ff9e6d" opacity="0.28"/>
+    <ellipse cx="1500" cy="500" rx="260" ry="16" fill="#ffb987" opacity="0.24"/>
+  </g>
+
+  <!-- 落日 -->
+  <circle cx="1092" cy="426" r="330" fill="url(#sunGlow)"/>
+  <circle cx="1092" cy="426" r="132" fill="url(#sunDisc)"/>
+  <g filter="url(#blur8)" opacity="0.72">
+    <ellipse cx="1088" cy="388" rx="240" ry="7" fill="#17343b"/>
+    <ellipse cx="1080" cy="432" rx="170" ry="5" fill="#ffd9a4" opacity="0.7"/>
+    <ellipse cx="1120" cy="464" rx="220" ry="6" fill="#e78a62" opacity="0.6"/>
+  </g>
+
+  <!-- 海面 -->
+  <rect y="540" width="1600" height="360" fill="url(#sea)"/>
+  <rect y="520" width="1600" height="50" fill="url(#haze)"/>
+
+  <!-- 远山与灯塔 -->
+  <path d="M0 560 L0 458 Q108 446 196 430 Q282 414 346 414 Q404 414 452 452 Q508 496 570 528 Q614 548 664 560 Z" fill="url(#cliffFar)"/>
+  <path d="M1296 560 Q1350 526 1412 530 Q1470 534 1520 522 Q1560 514 1600 520 L1600 560 Z" fill="#0d252b"/>
+  <path d="M1432 560 Q1468 544 1500 546 Q1532 548 1552 542 L1552 560 Z" fill="#0a1e22"/>
+  <path d="M1372 560 Q1400 550 1428 552 Q1452 554 1470 560 Z" fill="#0a1e22"/>
+
+  <!-- 灯塔光束 -->
+  <polygon points="316,270 1460,168 1560,420 320,286" fill="url(#beam)" filter="url(#blur16)"/>
+  <polygon points="304,270 20,210 -20,360 304,286" fill="url(#beam)" opacity="0.35" filter="url(#blur16)"/>
+  <circle cx="310" cy="272" r="92" fill="url(#lampGlow)" filter="url(#blur8)"/>
+
+  <!-- 灯塔本体 -->
+  <g>
+    <path d="M286 446 L302 300 L318 300 L334 446 Z" fill="url(#tower)"/>
+    <path d="M290 400 L328 400 L330 420 L288 420 Z" fill="#081719" opacity="0.65"/>
+    <path d="M296 348 L322 348 L324 366 L294 366 Z" fill="#081719" opacity="0.55"/>
+    <rect x="296" y="286" width="28" height="14" rx="4" fill="#061213"/>
+    <rect x="302" y="257" width="16" height="29" rx="5" fill="#ffe1a3"/>
+    <rect x="306" y="257" width="8" height="29" rx="3" fill="#fff7e0"/>
+    <path d="M294 258 L310 236 L326 258 Z" fill="#061213"/>
+    <path d="M310 236 L310 220" stroke="#061213" stroke-width="3" stroke-linecap="round"/>
+    <rect x="292" y="438" width="36" height="10" rx="3" fill="#061213"/>
+    <path d="M302 300 L296 440" stroke="#f3b27d" stroke-width="1.2" opacity="0.28"/>
+  </g>
+
+  <!-- 近处悬崖 -->
+  <path d="M0 900 L0 500 Q92 482 178 462 Q254 444 314 452 Q376 460 422 520 Q470 580 540 660 Q590 720 640 900 Z" fill="url(#cliffNear)"/>
+  <path d="M178 462 Q254 444 314 452 Q376 460 422 520 Q470 580 540 660" fill="none" stroke="#f1a373" stroke-width="2.5" opacity="0.28"/>
+  <path d="M0 560 Q90 536 176 548 Q250 560 310 610 Q360 650 400 720" fill="none" stroke="#1e4446" stroke-width="2" opacity="0.4"/>
+  <!-- 崖顶草木 -->
+  <g fill="none" stroke="#061213" stroke-width="3" stroke-linecap="round">
+    <path d="M46 490 Q56 456 72 442"/><path d="M62 486 Q78 462 98 456"/><path d="M112 478 Q120 448 136 432"/>
+    <path d="M148 470 Q158 444 174 436"/><path d="M196 462 Q206 442 220 432"/><path d="M236 456 Q244 436 258 428"/>
+  </g>
+
+  <!-- 落日倒影 -->
+  <g filter="url(#blur4)">
+    <ellipse cx="1100" cy="552" rx="196" ry="5" fill="#ffe0af" opacity="0.75"/>
+    <ellipse cx="1092" cy="568" rx="148" ry="5" fill="#ffd099" opacity="0.68"/>
+    <ellipse cx="1112" cy="590" rx="188" ry="6" fill="#ffbc85" opacity="0.56"/>
+    <ellipse cx="1084" cy="620" rx="146" ry="7" fill="#ff9f70" opacity="0.46"/>
+    <ellipse cx="1124" cy="660" rx="214" ry="8" fill="#ff8a64" opacity="0.35"/>
+    <ellipse cx="1074" cy="714" rx="252" ry="10" fill="#f07c59" opacity="0.25"/>
+    <ellipse cx="1110" cy="780" rx="320" ry="12" fill="#d96b4f" opacity="0.16"/>
+  </g>
+
+  <!-- 海浪纹理 -->
+  <g fill="none" stroke-linecap="round">
+    <g stroke="#7ab9b0" opacity="0.22">
+      <path d="M-40 572 C 170 564, 330 584, 560 574 S 980 560, 1240 574 S 1520 588, 1650 574" stroke-width="1.6"/>
+      <path d="M-40 604 C 190 592, 360 616, 640 602 S 1100 586, 1360 606 S 1540 612, 1650 602" stroke-width="1.8"/>
+      <path d="M-40 642 C 220 628, 430 654, 720 640 S 1180 622, 1430 646 S 1560 650, 1650 640" stroke-width="2"/>
+      <path d="M-40 690 C 250 672, 500 704, 800 688 S 1260 668, 1500 694 S 1590 700, 1650 690" stroke-width="2.2"/>
+      <path d="M-40 748 C 280 726, 560 762, 900 746 S 1360 722, 1650 752" stroke-width="2.4"/>
+      <path d="M-40 816 C 300 792, 620 834, 980 814 S 1440 790, 1650 818" stroke-width="2.6"/>
+    </g>
+    <g stroke="#ffd09b" opacity="0.22">
+      <path d="M850 580 C 960 574, 1180 584, 1310 576" stroke-width="1.4"/>
+      <path d="M900 612 C 1000 606, 1170 616, 1280 608" stroke-width="1.6"/>
+      <path d="M840 652 C 960 644, 1190 656, 1320 646" stroke-width="1.8"/>
+      <path d="M910 706 C 1020 698, 1160 710, 1260 700" stroke-width="2"/>
+    </g>
+    <g stroke="#0a1c20" opacity="0.55">
+      <path d="M-40 626 C 200 614, 420 636, 700 624 S 1160 606, 1420 630 S 1580 634, 1650 626" stroke-width="3.2"/>
+      <path d="M-40 668 C 240 650, 480 680, 780 664 S 1240 646, 1480 672 S 1600 676, 1650 668" stroke-width="3.8"/>
+      <path d="M-40 718 C 280 696, 560 734, 900 714 S 1380 694, 1650 722" stroke-width="4.4"/>
+      <path d="M-40 786 C 320 760, 640 804, 1000 782 S 1460 760, 1650 790" stroke-width="5"/>
+    </g>
+  </g>
+
+  <!-- 帆船 -->
+  <g>
+    <!-- 桅杆与帆 -->
+    <line x1="1012" y1="590" x2="1012" y2="436" stroke="#061012" stroke-width="4.2" stroke-linecap="round"/>
+    <path d="M1012 438 Q1032 440 1046 450 Q1030 452 1012 448 Z" fill="#ff8a64"/>
+    <path d="M1020 452 C1058 494, 1088 534, 1092 574 L1020 574 Z" fill="url(#sailMain)"/>
+    <path d="M1020 464 C1040 500, 1064 540, 1074 572 L1048 572 C1040 534, 1028 498, 1020 464 Z" fill="#ffd7b1" opacity="0.34"/>
+    <path d="M1002 466 L1002 572 L938 574 C958 534, 980 498, 1002 466 Z" fill="url(#sailJib)"/>
+    <path d="M1002 466 L1002 572 L938 574 C958 534, 980 498, 1002 466 Z" fill="none" stroke="#fff3da" stroke-width="1" opacity="0.3"/>
+    <line x1="1012" y1="568" x2="1090" y2="568" stroke="#071214" stroke-width="3.2" stroke-linecap="round"/>
+    <!-- 船身 -->
+    <path d="M930 584 Q1004 604 1098 584 L1074 612 Q1010 624 956 612 Z" fill="#061012"/>
+    <path d="M934 586 Q1004 604 1096 586" fill="none" stroke="#ffbd91" stroke-width="2.2" opacity="0.6" stroke-linecap="round"/>
+    <path d="M982 600 L1020 600" stroke="#7ad7c4" stroke-width="2" opacity="0.45" stroke-linecap="round"/>
+    <!-- 倒影 -->
+    <g filter="url(#blur4)" opacity="0.5">
+      <path d="M1002 622 Q1020 648 1000 676 Q1030 704 1012 736" fill="none" stroke="#ff9a72" stroke-width="9" stroke-linecap="round"/>
+      <path d="M1052 624 Q1066 650 1050 676" fill="none" stroke="#ffd0a6" stroke-width="5" stroke-linecap="round" opacity="0.6"/>
+    </g>
+    <!-- 尾迹 -->
+    <g fill="none" stroke="#d8f0e8" stroke-linecap="round" opacity="0.4">
+      <path d="M918 606 C 860 612, 800 608, 742 616" stroke-width="1.6"/>
+      <path d="M936 618 C 880 626, 826 624, 770 632" stroke-width="1.3" opacity="0.7"/>
+      <path d="M1102 610 C 1152 614, 1200 612, 1250 618" stroke-width="1.4" opacity="0.55"/>
+    </g>
+  </g>
+
+  <!-- 海鸟 -->
+  <g fill="none" stroke="#041013" stroke-linecap="round" opacity="0.72">
+    <path d="M792 292 q9 -9 18 0 q9 -9 18 0" stroke-width="2.6"/>
+    <path d="M846 264 q6 -6 12 0 q6 -6 12 0" stroke-width="2"/>
+    <path d="M742 330 q6 -6 12 0 q6 -6 12 0" stroke-width="1.8" opacity="0.7"/>
+    <path d="M1196 310 q7 -7 14 0 q7 -7 14 0" stroke-width="2" opacity="0.6"/>
+  </g>
+
+  <!-- 前景暗浪与芦苇 -->
+  <path d="M0 848 Q 190 808 390 836 T 820 842 T 1250 826 T 1600 844 L1600 900 L0 900 Z" fill="#030c0d" opacity="0.8"/>
+  <g fill="none" stroke="#030c0d" stroke-linecap="round">
+    <path d="M1516 900 Q 1504 820 1528 756" stroke-width="4"/>
+    <path d="M1542 900 Q 1548 832 1580 780" stroke-width="3.6"/>
+    <path d="M1490 900 Q 1474 842 1482 792" stroke-width="3.2"/>
+    <path d="M1560 900 Q 1580 848 1604 824" stroke-width="3"/>
+  </g>
+
+  <!-- 边缘收光 -->
+  <rect width="1600" height="900" fill="url(#vignette)"/>
+</svg>

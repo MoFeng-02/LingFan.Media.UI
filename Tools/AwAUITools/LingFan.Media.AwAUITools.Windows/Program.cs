@@ -2,6 +2,7 @@ using AwAUI.Desktop;
 using AwAUI.Themes.Fluent;
 using LingFan.Media.Abstractions;
 using LingFan.Media.Backends.FFmpeg;
+using LingFan.Media.Backends.MediaFoundation;
 using LingFan.Media.Composition;
 using LingFan.Media.Consumers;
 using LingFan.Media.Extensions;
@@ -68,12 +69,19 @@ public static class Program
             .SetMinimumLevel(LogLevel.Information));
 
         MediaBuilder media = services.AddLingFanMedia();
-        media.AddFFmpeg(ffmpeg =>
+        // 后端按注册顺序参与回退；本机缺少 FFmpeg 原生库时优先注册 Windows 内置的 MediaFoundation，
+        // 避免 FFmpeg 的全局视频解码器工厂先于 MediaFoundation 被选中。
+        bool hasFFmpegNative = Directory.EnumerateFiles(AppContext.BaseDirectory, "avcodec*.dll").Any();
+        if (hasFFmpegNative)
         {
-            ffmpeg.FFmpegLibraryPath = AppContext.BaseDirectory;
-            ffmpeg.LogLevel = 16; // AV_LOG_ERROR：探针只关心错误，避免原生日志刷屏。
-            ffmpeg.HardwareAcceleration = options.HardwareAcceleration;
-        });
+            AddFFmpeg(media, options);
+            media.AddMediaFoundation();
+        }
+        else
+        {
+            media.AddMediaFoundation();
+            AddFFmpeg(media, options);
+        }
 
         // AddD3D11Renderer() 提供共享 D3D11 设备上下文；随后把 AwAUI 视频渲染器工厂注册为
         // 最后一个 IVideoRendererFactory，播放器与 VideoView 都选中这条通道。
@@ -82,5 +90,15 @@ public static class Program
         media.AddAwAuiVideoRenderer();
         media.AddSilentAudioOutput();
         return services;
+    }
+
+    private static void AddFFmpeg(MediaBuilder media, ProbeOptions options)
+    {
+        media.AddFFmpeg(ffmpeg =>
+        {
+            ffmpeg.FFmpegLibraryPath = AppContext.BaseDirectory;
+            ffmpeg.LogLevel = 16; // AV_LOG_ERROR：探针只关心错误，避免原生日志刷屏。
+            ffmpeg.HardwareAcceleration = options.HardwareAcceleration;
+        });
     }
 }

@@ -34,6 +34,21 @@ internal sealed class ProbeApp : Application
         if (Lifetime is not DesktopApplicationLifetime desktop)
             return;
 
+        if (_options.Page == "playerkit")
+        {
+            var kitWindow = new Window(new WindowOptions
+            {
+                Title = "AwAUI Probe · PlayerKit",
+                Size = new Size(1280, 860),
+            })
+            {
+                Content = new PlayerKitPage(_provider, _options),
+            };
+            desktop.MainWindow = kitWindow;
+            kitWindow.Opened += _ => PlayerKitProbeSession.Begin(_options, kitWindow.Close);
+            return;
+        }
+
         var videoView = new VideoView(_provider, "player");
         _session.AttachView(videoView);
 

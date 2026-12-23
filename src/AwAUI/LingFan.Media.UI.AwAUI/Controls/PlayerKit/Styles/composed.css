@@ -1,0 +1,136 @@
+/* VideoView + 弹幕组合样式
+   弹幕层嵌入 VideoView 舞台；播放栏的「弹幕」按钮把同一个控制坞切换成弹幕栏。 */
+
+.lf-player[data-danmaku="true"] .lf-stage {
+  container-type: inline-size;
+}
+
+/* 组合场景没有 .dm-shell 外壳，开关 / 显示区域 / 暂停直接作用在弹幕层自身 */
+.dm-layer[data-paused="true"] .dm-item { animation-play-state: paused; }
+.dm-layer[data-on="false"] { opacity: 0; }
+.dm-layer[data-on="false"] .dm-item { animation-play-state: paused; }
+.dm-layer[data-area="top"] .dm-item[data-lane="2"],
+.dm-layer[data-area="top"] .dm-item[data-lane="3"],
+.dm-layer[data-area="top"] .dm-item[data-lane="4"],
+.dm-layer[data-area="half"] .dm-item[data-lane="4"] { display: none; }
+
+/* ── 播放栏 ↔ 弹幕栏：同一个 .lf-deck，高度保持稳定 ───── */
+.lf-deck[data-mode="danmaku"] {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-block-size: 149px;
+}
+
+.dm-bar {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  animation: dm-bar-in var(--dur) var(--ease);
+}
+@keyframes dm-bar-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.dm-bar__composer { margin-top: 0; }
+.dm-bar .dm-settings[data-open="true"] { margin-top: 10px; }
+.dm-bar .dm-settings__panel { background: rgb(4 11 10 / 0.42); }
+.dm-bar .dm-setting--toggle { grid-column: 1 / -1; }
+.dm-bar .dm-setting__toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-block-size: 44px;
+}
+.dm-bar .dm-setting__toggle-row .dm-setting__label { margin-bottom: 0; }
+.dm-bar .dm-toggle--inline { padding: 0 10px 0 8px; gap: 6px; }
+
+.dm-bar__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  min-block-size: 44px;
+}
+.dm-bar__cancel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+  min-block-size: var(--hit);
+  padding: 0 12px 0 10px;
+  border: 1px solid rgb(244 241 232 / 0.14);
+  border-radius: var(--radius-full);
+  background: rgb(244 241 232 / 0.045);
+  color: var(--ivory-soft);
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    color var(--dur) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+.dm-bar__cancel:hover {
+  color: var(--ivory);
+  border-color: rgb(244 241 232 / 0.26);
+  background: rgb(244 241 232 / 0.1);
+}
+.dm-bar__cancel:active { transform: scale(0.97); }
+.dm-bar__cancel:focus-visible { outline: 2px solid var(--sea); outline-offset: 2px; }
+
+.dm-bar__meta {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px 8px;
+  min-inline-size: 0;
+  color: var(--mist-dim);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+.dm-bar__count {
+  color: var(--mist);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.dm-bar__hint { min-inline-size: 0; }
+.dm-bar__hint[data-error="true"] { color: var(--coral-bright); }
+.dm-bar__settings { flex: none; }
+
+.lf-pill--danmaku { padding-inline: 11px; }
+
+@media (max-width: 640px) {
+  .lf-deck[data-mode="danmaku"] { min-block-size: 199px; }
+
+  /* 手机播放栏：弹幕按钮收成 44px 图标钮，隐藏音量滑轨以给工具组留出宽度 */
+  .lf-player[data-danmaku="true"] .lf-volume__slider { display: none; }
+  .lf-player[data-danmaku="true"] .lf-controls-right { gap: 4px; }
+  .lf-pill--danmaku { padding-inline: 10px; gap: 0; }
+  .lf-pill--danmaku span { display: none; }
+
+  .dm-bar__composer { gap: 6px; }
+  .dm-bar__actions { gap: 6px; }
+  .dm-bar__cancel { padding: 0 10px 0 8px; gap: 4px; }
+  .dm-bar__meta { justify-content: flex-start; gap: 2px 6px; text-align: left; }
+  .dm-bar__hint:not([data-error="true"]) { display: none; }
+  .dm-bar__hint[data-error="true"] { display: inline; }
+  .dm-bar__settings { padding-inline: 9px; gap: 4px; }
+  .dm-bar .dm-toggle--inline { padding: 0 9px 0 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dm-bar { animation: none; }
+}

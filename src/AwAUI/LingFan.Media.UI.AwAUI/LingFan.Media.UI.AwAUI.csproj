@@ -33,4 +33,8 @@
     <InternalsVisibleTo Include="LingFan.Media.UI.AwAUI.Tests" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Controls\PlayerKit\Styles\*.css" LogicalName="LingFan.Media.UI.AwAUI.PlayerKit.Styles.%(Filename)%(Extension)" />
+  </ItemGroup>
+
 </Project>

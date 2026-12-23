@@ -34,7 +34,7 @@ LingFan.Media.UI.*  →  LingFan.Media.*（核心 NuGet 包）
 | `LingFan.Media.UI.Shared` | `net10.0` | 宿主无关的集成内核：软件帧 CPU 转换（统一像素格式、色域矩阵与双线性色度上采样）、播放器/渲染器绑定协调（回退链、健康拉黑、帧订阅收敛）与音频分析（FFT 与 PCM 单声道下混）；被各宿主包传递引用 |
 | `LingFan.Media.UI.Avalonia` | `net10.0` | Avalonia 的 `VideoView`、配套控件（`MediaControl`、`AudioVisualizer`、进度/音量控件）、Skia CPU 呈现器与 Composition GPU 呈现器 |
 | `LingFan.Media.UI.Avalonia.Android` | `net10.0-android` | `UseLingFanMediaAndroidVulkan()`——让 Avalonia 合成器与视频管线共用一个 Android Vulkan 设备 |
-| `LingFan.Media.UI.AwAUI` | `net10.0` | AwAUI 的 `VideoView`、渲染桥接与各平台零拷贝呈现（D3D11、Metal、Android AHardwareBuffer → GLES、Vulkan 共享表面）及 CPU 回退 |
+| `LingFan.Media.UI.AwAUI` | `net10.0` | AwAUI 的 `VideoView`、渲染桥接与各平台零拷贝呈现（D3D11、Metal、Android AHardwareBuffer → GLES、Vulkan 共享表面）及 CPU 回退，以及不含内置内容、绑定 `IMediaPlayer` 与 `IBufferManager` 的播放器区块（`VideoViewPlayer`）和弹幕控件（`DanmakuView`、`DanmakuOverlay`） |
 | `LingFan.Media.UI.Maui` | MAUI 宿主目标（Windows、Android、iOS、Mac Catalyst） | `UseLingFanMediaVideo()` 处理器与平台视频渲染器（Windows 用 Win2D，Android 用 OpenGL ES，iOS / Mac Catalyst 用 Metal） |
 
 每个工程旁的 `Docs/README.md` 就是打包进 NuGet 的包 README，里面有详细的注册与用法示例。例如：
@@ -133,7 +133,7 @@ CI 工作流：
 `Tools/` 下的探针是验证宿主（不随包发布），用来跑真实 GPU、合成器与设备链路：
 
 - `Tools/AvaloniaTools` —— Desktop / Android / iOS 头；共享应用把 `Resources/Video/sample.mp4` 以 AvaloniaResource 嵌为 `Assets/sample.mp4`，iOS 头打包为 `Video/sample.mp4`。
-- `Tools/AwAUITools` —— Windows / Linux / macOS / Android / iOS 头；默认用 `Resources/Video/sample2.mp4`（部分流程还用 `m1.mp4` / `tenbit_test.mp4`）。
+- `Tools/AwAUITools` —— Windows / Linux / macOS / Android / iOS 头；默认用 `Resources/Video/sample2.mp4`（部分流程还用 `m1.mp4` / `tenbit_test.mp4`）。桌面端接受 `--page playerkit`，用真实媒体打开播放器控件探针。
 - `Tools/MauiTools/LingFan.Media.MauiProbe` —— MAUI 探针；把 `Resources/Video/sample.mp4` 放到 `Resources/Video/sample.mp4`（非 Apple 目标）或 `Video/sample.mp4`（Apple bundle）。
 - `Tools/AwAUIProbe` —— HarmonyOS NEXT HAP + NativeAOT 库；构建 HAP 前先把 `Resources/Video/m1.mp4` 拷到 `Tools/AwAUIProbe/App/entry/src/main/resources/rawfile/m1.mp4`（详见其 README）。
 
