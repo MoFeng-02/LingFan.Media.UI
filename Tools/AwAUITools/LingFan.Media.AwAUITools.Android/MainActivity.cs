@@ -61,7 +61,11 @@ public sealed class MainActivity : AwAUIAndroidActivity
                 out double requested) && requested > 0 && !double.IsInfinity(requested))
             duration = requested;
 
-        ProbeOptions options = ProbeOptions.ForAndroid(PrepareSampleMedia(), hardware, gpu, duration);
+        string page = Intent?.GetStringExtra("page") ?? "video";
+        string kitView = Intent?.GetStringExtra("kitView") ?? "composed";
+        bool kitAlternate = Intent?.GetBooleanExtra("kitAlternate", false) ?? false;
+        ProbeOptions options = ProbeOptions.ForAndroid(
+            PrepareSampleMedia(), hardware, gpu, duration, page, kitView, kitAlternate);
         ServiceProvider provider = BuildServices(options).BuildServiceProvider();
         ILoggerFactory loggerFactory = provider.GetRequiredService<ILoggerFactory>();
         IMediaPlayer player = provider.GetRequiredService<IMediaPlayer>();
@@ -75,9 +79,17 @@ public sealed class MainActivity : AwAUIAndroidActivity
         var fonts = new FontCollection { SystemFonts = fontProvider };
         var textEngine = new DefaultTextEngine(fonts);
 
-        var videoView = new AwAuiVideoView(provider, "player");
-        session.AttachView(videoView);
-        var root = new VideoPage(videoView, options);
+        Node root;
+        if (options.Page == "playerkit")
+        {
+            root = new PlayerKitPage(provider, options);
+        }
+        else
+        {
+            var videoView = new AwAuiVideoView(provider, "player");
+            session.AttachView(videoView);
+            root = new VideoPage(videoView, options);
+        }
         UIHost host = AwApp.CreateHost(
             platform, new WindowOptions { Title = "AwAUI Android Probe" }, renderer, textEngine, root);
         host.ClearColor = new Color(11, 18, 32, 255);
@@ -94,7 +106,8 @@ public sealed class MainActivity : AwAUIAndroidActivity
             hostLogger.LogWarning("[AWAUI-DEGRADED] {Message}", message);
         };
 
-        session.Begin();
+        if (options.Page == "video")
+            session.Begin();
         return new AppSession(host, renderer, provider);
     }
 

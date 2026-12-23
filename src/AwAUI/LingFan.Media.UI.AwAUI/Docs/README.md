@@ -13,6 +13,58 @@ The package references AwAUI; NuGet restores that dependency together with this 
 
 CPU frame conversion follows the frame's color information: `SoftwareFrameResource.ColorInfo` wins, otherwise the outer `VideoFrame.ColorInfo` is used; when neither specifies a standard or range, conversion uses BT.601 Full. Explicit BT.601 / BT.709 / BT.2020 and Full / Limited values use their standard matrices, and subsampled chroma is upsampled bilinearly. The software fallback converts BGRA32, RGBA32, RGB24, NV12, NV21, YUV420P, YUV422P and YUV444P; planar YUV sources with a padded row stride are rejected. `Nv12FrameConverter` converts NV12 frames with the same rules.
 
+## Player block and danmaku controls
+
+The package also ships content-agnostic player UI controls. They contain no built-in episodes, poster, danmaku items or playback clock; the host injects content and binds real media services:
+
+- `VideoViewPlayer` — the composite player block (stage, title area, progress rail, transport, option tray and optional danmaku overlay/bar). It fills its container. `Player` (`IMediaPlayer`) supplies position, duration, state, volume, mute and playback rate through properties/events and receives play, pause, seek and rate commands. `Buffer` (`IBufferManager`) supplies buffered duration through `BufferProgressChanged`, so the progress rail shows the real buffered range. `StageFactory` can return a real `VideoView` bound to the same player; otherwise `PlayerContent.Poster` is shown.
+- `PlayerContent` / `PlayerSettings` — host-supplied episodes, chapters, series/category/badge text, poster image, speed steps and quality/aspect option labels. No episodes means the player block renders nothing.
+- `DanmakuController` / `DanmakuOptions` — danmaku state machine and its injected initial items, count, max length, opacity, size, speed, area and on/off initial state. `DanmakuOptions.InitialItems` is the only source of danmaku entries; submissions use local state until a host replaces `Submit`/send behavior.
+- `DanmakuView` / `DanmakuOverlay` — standalone danmaku card (stage + composer dock) and a stage-only overlay. Both consume a `DanmakuController`; `DanmakuOverlay.Paused` freezes animation with the player pause state.
+
+```csharp
+var controller = new DanmakuController(new DanmakuOptions
+{
+    InitialItems = myDanmakuItems,       // supplied by the host
+    InitialCount = 128,                  // optional server-side total
+    MaxLength = 40,
+});
+
+var playerBlock = new VideoViewPlayer
+{
+    Content = new PlayerContent
+    {
+        SeriesTitle = "My series",
+        Category = "Documentary",
+        Badge = "4K",
+        Episodes = myEpisodes,           // PlayerEpisode(number, title, description)
+        Chapters = myChapters,           // PlayerChapter(at, title)
+        Poster = posterSource,
+    },
+    Settings = new PlayerSettings
+    {
+        QualityOptions = ["4K", "1080p", "Auto"],
+        AspectOptions = ["Fit", "Fill", "Original"],
+    },
+    Player = player,                     // IMediaPlayer, opened by the host
+    Buffer = bufferManager,              // IBufferManager for buffered range
+    StageFactory = () => new VideoView(provider, "lf-stage__video") { Player = player },
+    Danmaku = controller,                // optional; adds the danmaku button/bar
+};
+```
+
+All styling is shipped as global CSS scoped to the controls' own `.lf-*` / `.dm-*` classes. Override those rules or the semantic CSS variables (`--coral`, `--sea`, `--ink-950`, ...) in a host stylesheet to theme the controls.
+
+### Auto-hiding chrome
+
+`VideoViewPlayer` hides its chrome (top info, title/description, progress/controls, resume button, toasts, and overlays) with fade/slide transitions after an idle period while playing. The media plane stays visible and fills the player. Defaults:
+
+- fine pointer: `2 s`; coarse/touch primary pointer: `3 s`. Override with `AutoHideDelay=TimeSpan.FromSeconds(...)` or turn the behavior off with `AutoHideChrome=false`.
+- Pointer movement/click/wheel/key input brings the chrome back. Clicking or tapping a hidden stage only wakes the controls; it does not toggle playback.
+- In touch mode a tap on a visible playing stage hides the chrome immediately; common play/pause button semantics remain on the transport controls.
+- The countdown does not hide chrome while paused/buffering/ended, while the tray or danmaku bar/settings are open, or while an editable field has focus. Closing those resumes the countdown.
+- `KeepDanmakuWhenIdle=true` keeps the danmaku layer visible while the rest of the chrome hides.
+
 ## How to use it
 
 Configure the media services, then host the view in an AwAUI page:

@@ -60,9 +60,17 @@ public static class Program
         var fonts = new FontCollection { SystemFonts = fontProvider };
         var textEngine = new DefaultTextEngine(fonts);
 
-        var videoView = new VideoView(provider, "player");
-        session.AttachView(videoView);
-        var root = new VideoPage(videoView, options);
+        Node root;
+        if (options.Page == "playerkit")
+        {
+            root = new PlayerKitPage(provider, options);
+        }
+        else
+        {
+            var videoView = new VideoView(provider, "player");
+            session.AttachView(videoView);
+            root = new VideoPage(videoView, options);
+        }
         UIHost host = AwApp.CreateHost(
             platform, new WindowOptions { Title = "AwAUI iOS Probe" }, renderer, textEngine, root);
         host.ClearColor = new Color(11, 18, 32, 255);
@@ -79,7 +87,8 @@ public static class Program
             hostLogger.LogWarning("[AWAUI-DEGRADED] {Message}", message);
         };
 
-        session.Begin();
+        if (options.Page == "video")
+            session.Begin();
         return new AppSession(host, renderer, provider);
     }
 

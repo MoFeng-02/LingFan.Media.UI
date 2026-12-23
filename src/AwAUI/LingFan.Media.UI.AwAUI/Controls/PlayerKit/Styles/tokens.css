@@ -1,0 +1,129 @@
+/* 灵泛播放器 · 设计令牌（作用域限定在播放器 / 弹幕组件根，不写 :root）。
+   深墨海面、珊瑚信号、海盐青辅助；所有部件只读取这里的语义变量。 */
+.lf-player, .dm-shell, .dm-layer {
+  color-scheme: dark;
+
+  /* 墨色表面：由深到浅，不靠纯黑 */
+  --ink-1000: #040a09;
+  --ink-950: #07100f;
+  --ink-900: #0a1716;
+  --ink-850: #0e1e1c;
+  --ink-800: #122624;
+  --ink-700: #1b3633;
+  --ink-600: #294a45;
+
+  /* 文字与线条 */
+  --ivory: #f5f1e6;
+  --ivory-soft: #dde4de;
+  --mist: #a8bcb6;
+  --mist-dim: #7e9791;
+  --line: rgb(244 241 232 / 0.12);
+  --line-strong: rgb(244 241 232 / 0.22);
+  --line-dark: rgb(4 10 9 / 0.42);
+
+  /* 信号色：珊瑚负责「正在进行」，海盐青负责「可操作 / 已缓冲」 */
+  --coral: #ff8a64;
+  --coral-bright: #ffa384;
+  --coral-deep: #e86f4b;
+  --coral-soft: rgb(255 138 100 / 0.16);
+  --coral-ink: #1b0d08;
+  --sea: #7ad7c4;
+  --sea-soft: rgb(122 215 196 / 0.14);
+  --gold: #ebc98a;
+
+  /* 语义别名 */
+  --color-bg: var(--ink-950);
+  --color-surface: rgb(11 24 22 / 0.78);
+  --color-surface-solid: #0c1a18;
+  --color-surface-2: rgb(244 241 232 / 0.06);
+  --color-surface-3: rgb(244 241 232 / 0.1);
+  --color-text: var(--ivory);
+  --color-text-soft: var(--ivory-soft);
+  --color-muted: var(--mist);
+  --color-muted-dim: var(--mist-dim);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-primary: var(--coral);
+  --color-primary-bright: var(--coral-bright);
+  --color-primary-deep: var(--coral-deep);
+  --color-primary-ink: var(--coral-ink);
+  --color-primary-soft: var(--coral-soft);
+  --color-accent: var(--sea);
+  --color-accent-soft: var(--sea-soft);
+
+/* 字族：宋体标题保留刊物气质，等宽数字像播放机计数器 */
+  --font-sans: "Inter", "Noto Sans SC", "HarmonyOS Sans SC", "MiSans", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+  --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  --font-num: "Bahnschrift", "DIN Alternate", "Inter", "Segoe UI", sans-serif;
+
+  /* 字阶 */
+  --text-2xs: 12px;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 14px;
+  --text-md: 16px;
+  --text-lg: 20px;
+  --text-xl: 26px;
+  --text-2xl: 34px;
+  --text-3xl: 44px;
+  --text-4xl: 56px;
+
+  /* 4 / 8 节奏 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* 形状：外圆角减内边距 = 内圆角 */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 26px;
+  --radius-2xl: 34px;
+  --radius-full: 999px;
+
+  /* 部件尺寸 */
+  --hit: 44px;
+  --control-episode: 44px;
+  --control-skip: 50px;
+  --control-primary: 68px;
+  --thumb: 14px;
+  --rail: 4px;
+  --rail-hover: 6px;
+  --deck-pad-x: 18px;
+  --deck-pad-y: 12px;
+
+  /* 阴影与微光 */
+  --shadow-stage: 0 40px 100px -40px rgb(0 0 0 / 0.92), 0 2px 0 rgb(255 255 255 / 0.04) inset;
+  --shadow-deck: 0 24px 60px -24px rgb(0 0 0 / 0.78), inset 0 1px 0 rgb(255 255 255 / 0.08);
+  --shadow-pop: 0 18px 44px -14px rgb(0 0 0 / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.08);
+  --shadow-primary: 0 10px 26px -8px rgb(255 138 100 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.32);
+
+  /* 动效三档 */
+  --dur-fast: 120ms;
+  --dur: 220ms;
+  --dur-slow: 320ms;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --focus-ring: 0 0 0 2px var(--ink-950), 0 0 0 4px var(--sea);
+
+  /* 层级 */
+  --z-media: 0;
+  --z-wash: 1;
+  --z-chrome: 2;
+  --z-console: 3;
+  --z-tip: 8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lf-player, .dm-shell, .dm-layer {
+    --dur-fast: 0ms;
+    --dur: 0ms;
+    --dur-slow: 0ms;
+  }
+}

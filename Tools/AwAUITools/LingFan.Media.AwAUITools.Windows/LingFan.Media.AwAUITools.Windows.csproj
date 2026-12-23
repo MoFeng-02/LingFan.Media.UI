@@ -30,6 +30,8 @@
     <PackageReference Include="LingFan.Media.Consumers" Condition="'$(UseLocalMediaProjects)' != 'true'" />
     <ProjectReference Include="$(LingFanMediaRoot)src/Backends/LingFan.Media.Backends.FFmpeg/LingFan.Media.Backends.FFmpeg.csproj" Condition="'$(UseLocalMediaProjects)' == 'true'" />
     <PackageReference Include="LingFan.Media.Backends.FFmpeg" Condition="'$(UseLocalMediaProjects)' != 'true'" />
+    <ProjectReference Include="$(LingFanMediaRoot)src/Backends/LingFan.Media.Backends.MediaFoundation/LingFan.Media.Backends.MediaFoundation.csproj" Condition="'$(UseLocalMediaProjects)' == 'true'" />
+    <PackageReference Include="LingFan.Media.Backends.MediaFoundation" Condition="'$(UseLocalMediaProjects)' != 'true'" />
     <ProjectReference Include="$(LingFanMediaRoot)src/Renderers/LingFan.Media.Renderers.D3D11/LingFan.Media.Renderers.D3D11.csproj" Condition="'$(UseLocalMediaProjects)' == 'true'" />
     <PackageReference Include="LingFan.Media.Renderers.D3D11" Condition="'$(UseLocalMediaProjects)' != 'true'" />
   </ItemGroup>
@@ -44,7 +46,7 @@
        故同时复制去版本号的别名到输出目录。 -->
   <Target Name="CopyFFmpegNative" AfterTargets="Build" Condition="'$(OutDir)' != ''">
     <ItemGroup>
-      <FFmpegDll Include="$(MSBuildProjectDirectory)\..\..\..\ThirdParty\ffmpeg\*\bin\*.dll" />
+      <FFmpegDll Include="$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\..\..\ThirdParty\ffmpeg'))\*\bin\*.dll" />
       <FFmpegDll>
         <Alias>$([System.Text.RegularExpressions.Regex]::Replace('%(Filename)', '-[0-9]+', ''))</Alias>
       </FFmpegDll>

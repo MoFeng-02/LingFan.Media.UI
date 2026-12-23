@@ -34,7 +34,7 @@ The media core knows nothing about UI frameworks. Every package here depends on 
 | `LingFan.Media.UI.Shared` | `net10.0` | Host-agnostic integration core: CPU software frame conversion (one pixel-format, color-matrix and bilinear chroma-upsampling implementation), player/renderer binding coordination (fallback chain, health tracking, frame subscription convergence) and audio analysis (FFT and PCM mono downmix); referenced transitively by every host package |
 | `LingFan.Media.UI.Avalonia` | `net10.0` | Avalonia `VideoView`, companion controls (`MediaControl`, `AudioVisualizer`, progress/volume controls), Skia CPU presenter and the Composition GPU presenters |
 | `LingFan.Media.UI.Avalonia.Android` | `net10.0-android` | `UseLingFanMediaAndroidVulkan()` — an Android Vulkan device shared between the Avalonia compositor and the video pipeline |
-| `LingFan.Media.UI.AwAUI` | `net10.0` | AwAUI `VideoView`, renderer bridge and platform zero-copy presenters (D3D11, Metal, Android AHardwareBuffer → GLES, Vulkan shared surface) with CPU fallback |
+| `LingFan.Media.UI.AwAUI` | `net10.0` | AwAUI `VideoView`, renderer bridge and platform zero-copy presenters (D3D11, Metal, Android AHardwareBuffer → GLES, Vulkan shared surface) with CPU fallback; content-agnostic player block (`VideoViewPlayer`) and danmaku controls (`DanmakuView`, `DanmakuOverlay`) bound to `IMediaPlayer` and `IBufferManager` |
 | `LingFan.Media.UI.Maui` | MAUI host targets (Windows, Android, iOS, Mac Catalyst) | `UseLingFanMediaVideo()` handler and platform video renderers (Win2D on Windows, OpenGL ES on Android, Metal on iOS / Mac Catalyst) |
 
 Each package's `Docs/README.md` next to its project is packed as the package README and has the detailed registration and usage snippet. For example:
@@ -133,7 +133,7 @@ CI workflows:
 The probe applications under `Tools/` are verification hosts (not shipped as packages). They exercise real GPU, compositor and device paths:
 
 - `Tools/AvaloniaTools` — Desktop, Android and iOS heads; the shared app embeds `Resources/Video/sample.mp4` as `Assets/sample.mp4` (AvaloniaResource), the iOS head bundles `Video/sample.mp4`.
-- `Tools/AwAUITools` — Windows, Linux, macOS, Android and iOS heads; defaults to `Resources/Video/sample2.mp4` (and uses `m1.mp4` / `tenbit_test.mp4` in some flows).
+- `Tools/AwAUITools` — Windows, Linux, macOS, Android and iOS heads; defaults to `Resources/Video/sample2.mp4` (and uses `m1.mp4` / `tenbit_test.mp4` in some flows). Desktop heads accept `--page playerkit` to open the player-kit control probe against real media.
 - `Tools/MauiTools/LingFan.Media.MauiProbe` — MAUI probe; stages `Resources/Video/sample.mp4` as `Resources/Video/sample.mp4` (non-Apple targets) or `Video/sample.mp4` (Apple bundles).
 - `Tools/AwAUIProbe` — HarmonyOS NEXT HAP + NativeAOT library; copy `Resources/Video/m1.mp4` to `Tools/AwAUIProbe/App/entry/src/main/resources/rawfile/m1.mp4` before building the HAP (see its README).
 

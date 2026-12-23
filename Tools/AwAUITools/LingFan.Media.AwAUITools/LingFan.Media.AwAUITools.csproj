@@ -33,4 +33,8 @@
     <InternalsVisibleTo Include="LingFan.Media.AwAUITools.Android" />
     <InternalsVisibleTo Include="LingFan.Media.AwAUITools.Linux" />
   </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Assets\poster-tide.svg" LogicalName="LingFan.Media.AwAUITools.Assets.poster-tide.svg" />
+  </ItemGroup>
 </Project>

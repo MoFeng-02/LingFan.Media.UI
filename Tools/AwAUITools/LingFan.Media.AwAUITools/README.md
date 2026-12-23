@@ -4,6 +4,20 @@ Demonstration and verification tools for the AwAUI UI host on Windows, macOS, iO
 
 The shared project holds the options, `VideoPage`, and `ProbeSession`. Platform heads add only the host window/application entry and the platform media registrations. The reusable component is `VideoView`; the tools never implement a presenter or headless renderer.
 
+## Player-kit probe page
+
+The shared probe also hosts `PlayerKitPage`, which fills the probe with sample content and binds the real `IMediaPlayer` to the AwAUI player-kit controls (`VideoViewPlayer`, `DanmakuView`). Content, poster, options, chapters and initial danmaku live in `PlayerKit/ProbePlayerKitContent.cs` and never in the UI library.
+
+```powershell
+dotnet run --project Tools/AwAUITools/LingFan.Media.AwAUITools.Windows/LingFan.Media.AwAUITools.Windows.csproj -c Release -- --page playerkit --kit-view composed
+```
+
+- `--page playerkit` selects the control probe instead of the real-media `VideoPage`.
+- `--kit-view player|danmaku|composed` selects the player block, standalone danmaku card or composed view.
+- `--kit-alternate` swaps to a reduced content fixture (no poster, one episode, smaller option sets) to check custom configuration.
+- `--shot-dir <dir> --duration <seconds>` captures `kit-<view>.png` and closes the window automatically.
+- Do not pass `--software` for normal runs: it forces AwAUI's CPU rasterizer, making the GPU video interop fall back to CPU bitmaps. Use it only when explicitly checking the software fallback.
+
 ## Heads
 
 | Head | Project | Platform wiring |

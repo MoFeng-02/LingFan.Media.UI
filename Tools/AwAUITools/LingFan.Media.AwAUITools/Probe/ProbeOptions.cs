@@ -23,6 +23,15 @@ internal sealed class ProbeOptions
     /// <summary>截图输出目录；为空时不截图。</summary>
     public string? ShotDirectory { get; private set; }
 
+    /// <summary>探针页面：video 为真实媒体视频页，playerkit 为播放器控件页。</summary>
+    public string Page { get; private set; } = "video";
+
+    /// <summary>播放器控件页视图：player、danmaku 或 composed。</summary>
+    public string KitView { get; private set; } = "composed";
+
+    /// <summary>播放器控件页是否使用精简的备用内容与选项，验证自定义配置。</summary>
+    public bool KitAlternate { get; private set; }
+
     /// <summary>解析命令行。</summary>
     /// <param name="args">进程参数。</param>
     /// <returns>解析后的选项。</returns>
@@ -49,6 +58,15 @@ internal sealed class ProbeOptions
                 case "--shot-dir":
                     options.ShotDirectory = NextValue(args, ref i, arg);
                     break;
+                case "--page":
+                    options.Page = NextValue(args, ref i, arg);
+                    break;
+                case "--kit-view":
+                    options.KitView = NextValue(args, ref i, arg);
+                    break;
+                case "--kit-alternate":
+                    options.KitAlternate = true;
+                    break;
                 default:
                     throw new ArgumentException($"未知选项：{arg}");
             }
@@ -56,6 +74,10 @@ internal sealed class ProbeOptions
 
         if (!(options.DurationSeconds > 0) || double.IsInfinity(options.DurationSeconds))
             throw new ArgumentOutOfRangeException(nameof(args), "--duration 必须为正数。");
+        if (options.Page is not ("video" or "playerkit"))
+            throw new ArgumentException($"未知页面：{options.Page}");
+        if (options.KitView is not ("player" or "danmaku" or "composed"))
+            throw new ArgumentException($"未知控件视图：{options.KitView}");
         return options;
     }
 
@@ -64,9 +86,13 @@ internal sealed class ProbeOptions
     /// <param name="hardwareAcceleration">是否使用硬件解码与零拷贝。</param>
     /// <param name="gpuRenderer">AwAUI 是否使用 GLES GPU 后端。</param>
     /// <param name="durationSeconds">播放总时长（秒）。</param>
+    /// <param name="page">探针页面（video 或 playerkit）。</param>
+    /// <param name="kitView">播放器控件页视图（player、danmaku 或 composed）。</param>
+    /// <param name="kitAlternate">是否使用备用精简内容。</param>
     /// <returns>构造后的选项。</returns>
     internal static ProbeOptions ForAndroid(
-        string filePath, bool hardwareAcceleration, bool gpuRenderer, double durationSeconds = 12)
+        string filePath, bool hardwareAcceleration, bool gpuRenderer, double durationSeconds = 12,
+        string page = "video", string kitView = "composed", bool kitAlternate = false)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
         if (!(durationSeconds > 0) || double.IsInfinity(durationSeconds))
@@ -78,6 +104,9 @@ internal sealed class ProbeOptions
             HardwareAcceleration = hardwareAcceleration,
             GpuRenderer = gpuRenderer,
             DurationSeconds = durationSeconds,
+            Page = page,
+            KitView = kitView,
+            KitAlternate = kitAlternate,
         };
     }
 
