@@ -49,6 +49,8 @@ public static class Program
             {
                 ProbeRuntime.Host = host;
                 ProbeRuntime.RendererName = context.Renderer.Name;
+                // 视频视口每帧整幅翻帧，局部光栅化省不下多少；叠加层淡出后其区域会残留旧帧，故固定关闭。
+                host.PartialRaster = false;
                 hostLogger.LogInformation(
                     "[AWAUI-HOST] renderer={Renderer} capabilities={Capabilities}",
                     context.Renderer.Name, context.Renderer.Capabilities);
