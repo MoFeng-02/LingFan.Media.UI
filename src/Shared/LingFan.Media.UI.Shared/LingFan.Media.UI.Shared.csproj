@@ -4,7 +4,7 @@
     <!-- CPU 帧转换热循环使用裸指针，与 AwAUI/MAUI 宿主同做法。 -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <IsPackable>true</IsPackable>
-    <Description>Host-agnostic integration core for LingFan.Media UI hosts: software frame conversion and renderer binding coordination.</Description>
+    <Description>Host-agnostic integration core for LingFan.Media UI hosts: software frame conversion, renderer binding coordination, audio analysis and coalesced player volume writes.</Description>
   </PropertyGroup>
 
   <ItemGroup>

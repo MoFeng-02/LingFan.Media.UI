@@ -24,21 +24,21 @@ public sealed partial class VideoViewPlayer
                 speedIndex = index;
         }
         panel.Children.Add(BuildOptionGroup(
-            "倍速", "lf-option-group lf-option-group--wide", "data-set-speed",
+            Localization.Speed, "lf-option-group lf-option-group--wide", "data-set-speed",
             speedIndex, _player.SpeedSteps, PlayerDefaults.SpeedLabel,
             index => ChangeSpeed(_player.SpeedSteps[index])));
         groups++;
         if (_player.QualityOptions.Count > 0)
         {
             panel.Children.Add(BuildOptionGroup(
-                "清晰度", "lf-option-group", "data-set-quality",
+                Localization.Quality, "lf-option-group", "data-set-quality",
                 _player.QualityIndex.Value, _player.QualityOptions, static label => label, _player.SetQuality));
             groups++;
         }
         if (_player.AspectOptions.Count > 0)
         {
             panel.Children.Add(BuildOptionGroup(
-                "画面", "lf-option-group", "data-set-aspect",
+                Localization.Aspect, "lf-option-group", "data-set-aspect",
                 _player.AspectIndex.Value, _player.AspectOptions, static label => label, _player.SetAspect));
             groups++;
         }
@@ -52,49 +52,50 @@ public sealed partial class VideoViewPlayer
     private Div BuildTransport(DanmakuController? danmaku)
     {
         var left = new Div { Class = "lf-controls-left", Children = [BuildVolume()] };
-        var transport = new Div { Class = "lf-transport", Role = Role.Group, AriaLabel = "播放控制" };
+        var transport = new Div { Class = "lf-transport", Role = Role.Group, AriaLabel = Localization.PlaybackControls };
         transport.Children.Add(BuildTransportButton(
-            "lf-button lf-button--episode has-tip", "prev", "上一集", "上一集",
+            "lf-button lf-button--episode has-tip", "prev", Localization.PreviousEpisode, Localization.PreviousEpisode,
             PlayerKitIcons.Prev, null, PrevEpisode, disabled: !_player.CanPrev));
         Button rewind = BuildTransportButton(
-            "lf-button lf-button--skip has-tip", "rewind", "快退 10 秒", "快退 10 秒 · ←",
+            "lf-button lf-button--skip has-tip", "rewind", Localization.Rewind, Localization.RewindHint,
             PlayerKitIcons.Rewind, null, RewindPlayback, disabled: false);
-        rewind.Children.Add(new Span("10") { Class = "lf-skip-glyph" });
+        rewind.Children.Add(new Span(PlayerDefaults.SkipGlyph) { Class = "lf-skip-glyph" });
         transport.Children.Add(rewind);
         transport.Children.Add(BuildPrimaryButton());
         Button forward = BuildTransportButton(
-            "lf-button lf-button--skip has-tip", "forward", "快进 10 秒", "快进 10 秒 · →",
+            "lf-button lf-button--skip has-tip", "forward", Localization.Forward, Localization.ForwardHint,
             PlayerKitIcons.Forward, null, ForwardPlayback, disabled: false);
-        forward.Children.Add(new Span("10") { Class = "lf-skip-glyph" });
+        forward.Children.Add(new Span(PlayerDefaults.SkipGlyph) { Class = "lf-skip-glyph" });
         transport.Children.Add(forward);
         transport.Children.Add(BuildTransportButton(
-            "lf-button lf-button--episode has-tip", "next", "下一集", "下一集",
+            "lf-button lf-button--episode has-tip", "next", Localization.NextEpisode, Localization.NextEpisode,
             PlayerKitIcons.Next, null, NextEpisode, disabled: !_player.CanNext));
         var right = new Div { Class = "lf-controls-right" };
         if (danmaku is not null)
         {
             var danmakuButton = BuildPill(
-                "lf-pill lf-pill--danmaku", "danmakuBtn", "打开弹幕栏", "弹幕", OpenDanmakuBar,
+                "lf-pill lf-pill--danmaku", "danmakuBtn", Localization.OpenDanmakuBar, Localization.Danmaku, OpenDanmakuBar,
                 PlayerKitNodes.Icon(PlayerKitIcons.Danmaku, "lf-icon--16"),
-                new Span("弹幕"));
+                new Span(Localization.Danmaku));
             right.Children.Add(danmakuButton);
         }
         right.Children.Add(BuildPill(
-            "lf-pill", "speedBtn", "切换播放倍速", "切换播放倍速", CycleSpeed,
+            "lf-pill", "speedBtn", Localization.ToggleSpeed, Localization.ToggleSpeed, CycleSpeed,
             new Span(_player.SpeedLabel) { Class = "lf-pill__value" }));
         if (_player.QualityOptions.Count > 0)
         {
             right.Children.Add(BuildPill(
-                "lf-pill", "qualityBtn", "切换清晰度", "切换清晰度", _player.CycleQuality,
+                "lf-pill", "qualityBtn", Localization.ToggleQuality, Localization.ToggleQuality, _player.CycleQuality,
                 new Span(_player.QualityLabel) { Class = "lf-pill__value" }));
         }
 
         bool trayOpen = _player.IsTrayOpen.Value;
         var more = BuildPill(
             "lf-pill lf-pill--more", "moreBtn",
-            trayOpen ? "收起更多播放设置" : "展开更多播放设置", "更多播放设置", ToggleTray,
+            trayOpen ? Localization.CollapseMoreSettings : Localization.ExpandMoreSettings,
+            Localization.MoreSettings, ToggleTray,
             PlayerKitNodes.Icon(PlayerKitIcons.Sliders, "lf-icon--16"),
-            new Span(trayOpen ? "收起" : "更多"),
+            new Span(trayOpen ? Localization.Collapse : Localization.More),
             PlayerKitNodes.Icon(PlayerKitIcons.Chevron, "lf-icon--14 lf-pill__chev"));
         more.Ref = _moreButtonRef;
         more.Attributes["aria-expanded"] = trayOpen ? "true" : "false";
@@ -137,7 +138,7 @@ public sealed partial class VideoViewPlayer
         var button = new Button
         {
             Class = "lf-button lf-button--primary",
-            AriaLabel = playing ? "暂停" : "播放",
+            AriaLabel = playing ? Localization.Pause : Localization.Play,
             OnClick = _ => TogglePlayback(),
             Children =
             [
@@ -146,7 +147,7 @@ public sealed partial class VideoViewPlayer
             ],
         };
         button.Attributes["data-action"] = "toggle";
-        button.Attributes["data-tip"] = playing ? "暂停 · 空格" : "播放 · 空格";
+        button.Attributes["data-tip"] = playing ? Localization.PauseHint : Localization.PlayHint;
         return button;
     }
 
@@ -181,7 +182,7 @@ public sealed partial class VideoViewPlayer
         {
             Id = "volumeBtn",
             Class = "lf-button lf-button--ghost lf-volume-btn has-tip",
-            AriaLabel = muted ? "取消静音" : "静音",
+            AriaLabel = muted ? Localization.Unmute : Localization.Mute,
             OnClick = _ => ToggleMutePlayback(),
             Children =
             [
@@ -190,7 +191,7 @@ public sealed partial class VideoViewPlayer
             ],
         };
         mute.Attributes["data-muted"] = muted ? "true" : "false";
-        mute.Attributes["data-tip"] = muted ? "取消静音 · M" : "静音 · M";
+        mute.Attributes["data-tip"] = muted ? Localization.UnmuteHint : Localization.MuteHint;
 
         var slider = new Div
         {
@@ -200,7 +201,7 @@ public sealed partial class VideoViewPlayer
             BindStyle = BuildVolumeStyle,
             TabIndex = 0,
             Role = Role.Slider,
-            AriaLabel = "音量",
+            AriaLabel = Localization.Volume,
             OnPointerDown = OnVolumePointerDown,
             OnPointerMove = OnVolumePointerMove,
             OnPointerUp = OnVolumePointerUp,
@@ -229,11 +230,11 @@ public sealed partial class VideoViewPlayer
 
     private string BuildVolumeStyle()
     {
-        int percent = (int)Math.Round(_player.Volume.Value * 100);
+        int percent = (int)Math.Round(_player.Volume.Value * PlayerDefaults.PercentScale);
         if (_volumeSliderRef.Current is { } target)
         {
             target.SetAttributeOverride("aria-valuenow", percent.ToString(CultureInfo.InvariantCulture));
-            target.SetAttributeOverride("aria-valuetext", _player.Muted ? "已静音" : $"{percent}%");
+            target.SetAttributeOverride("aria-valuetext", _player.Muted ? Localization.Muted : $"{percent}%");
         }
         return string.Create(CultureInfo.InvariantCulture, $"--fill: {percent}%;");
     }
@@ -244,50 +245,50 @@ public sealed partial class VideoViewPlayer
             return;
         _volumePointer = e.PointerId;
         e.CurrentTarget?.SetPointerCapture(e.PointerId);
-        ChangeVolume(PointerRatio(e) * 100);
+        ChangeVolume(PointerRatio(e) * PlayerDefaults.PercentScale);
         e.PreventDefault();
     }
 
     private void OnVolumePointerMove(PointerEvent e)
     {
         if (_volumePointer == e.PointerId)
-            ChangeVolume(PointerRatio(e) * 100);
+            ChangeVolume(PointerRatio(e) * PlayerDefaults.PercentScale);
     }
 
     private void OnVolumePointerUp(PointerEvent e)
     {
         if (_volumePointer != e.PointerId)
             return;
-        _volumePointer = -1;
+        _volumePointer = PlayerDefaults.NoPointerId;
         if (e.CurrentTarget?.HasPointerCapture(e.PointerId) == true)
             e.CurrentTarget.ReleasePointerCapture(e.PointerId);
     }
 
     private void OnVolumeKeyDown(KeyEvent e)
     {
-        double current = _player.Volume.Value * 100;
+        double current = _player.Volume.Value * PlayerDefaults.PercentScale;
         double next;
         switch (e.Key)
         {
             case "ArrowLeft":
             case "ArrowDown":
-                next = current - 5;
+                next = current - PlayerDefaults.VolumeKeyStep;
                 break;
             case "ArrowRight":
             case "ArrowUp":
-                next = current + 5;
+                next = current + PlayerDefaults.VolumeKeyStep;
                 break;
             case "PageDown":
-                next = current - 10;
+                next = current - PlayerDefaults.VolumePageStep;
                 break;
             case "PageUp":
-                next = current + 10;
+                next = current + PlayerDefaults.VolumePageStep;
                 break;
             case "Home":
                 next = 0;
                 break;
             case "End":
-                next = 100;
+                next = PlayerDefaults.PercentScale;
                 break;
             default:
                 return;

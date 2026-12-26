@@ -21,9 +21,9 @@ internal static partial class DanmakuViews
             Class = "dm-input",
             Ref = controller.InputRef,
             Value = inputText,
-            Placeholder = on ? "发个友善的弹幕吧" : "弹幕已关闭，打开后再发送",
+            Placeholder = on ? controller.Localization.DanmakuPlaceholderOn : controller.Localization.DanmakuPlaceholderOff,
             Disabled = !on,
-            AriaLabel = "弹幕内容",
+            AriaLabel = controller.Localization.DanmakuInputAria,
             OnInput = e => controller.SetInput(e.Value),
             OnChange = e => controller.SetInput(e.Value),
             OnSubmit = _ => controller.Submit(),
@@ -41,17 +41,17 @@ internal static partial class DanmakuViews
             Id = "dmEmoji",
             Class = "dm-emoji",
             Disabled = !on,
-            AriaLabel = "插入海浪表情",
+            AriaLabel = controller.Localization.DanmakuEmojiAria,
             Children = [PlayerKitNodes.Icon(PlayerKitIcons.Smile, "lf-icon--20")],
             OnClick = _ => controller.InsertEmoji(),
         };
-        emoji.Attributes["title"] = "插入海浪表情";
+        emoji.Attributes["title"] = controller.Localization.DanmakuEmojiAria;
 
         field.Children.Add(input);
         field.Children.Add(counter);
         field.Children.Add(emoji);
 
-        var send = new Button("发送")
+        var send = new Button(controller.Localization.DanmakuSend)
         {
             Id = "dmSend",
             Class = "dm-send",
@@ -93,7 +93,7 @@ internal static partial class DanmakuViews
         hint.Attributes["aria-live"] = "polite";
         hint.Attributes["data-error"] = hasError ? "true" : null;
         if (showShortcut)
-            hint.Children.Add(new Span("Enter 发送") { Class = "dm-hint__shortcut" });
+            hint.Children.Add(new Span(controller.Localization.DanmakuEnterSend) { Class = "dm-hint__shortcut" });
         return hint;
     }
 }

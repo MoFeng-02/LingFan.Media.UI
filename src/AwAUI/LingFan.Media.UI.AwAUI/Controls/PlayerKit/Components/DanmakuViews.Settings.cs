@@ -23,17 +23,17 @@ internal static partial class DanmakuViews
 
         panel.Children.Add(BuildOpacitySetting(controller));
         panel.Children.Add(BuildChipSetting(
-            "字号", "dmSizeLabel", "data-set-size",
+            controller.Localization.DanmakuSize, "dmSizeLabel", "data-set-size",
             controller.Size.Value, DanmakuDefaults.SizeSteps,
-            DanmakuDefaults.Label, DanmakuDefaults.CssKey, controller.SetSize));
+            controller.Localization.DanmakuSizeLabel, DanmakuDefaults.CssKey, controller.SetSize));
         panel.Children.Add(BuildChipSetting(
-            "速度", "dmSpeedLabel", "data-set-speed",
+            controller.Localization.DanmakuSpeed, "dmSpeedLabel", "data-set-speed",
             controller.Speed.Value, DanmakuDefaults.SpeedSteps,
-            DanmakuDefaults.Label, DanmakuDefaults.CssKey, controller.SetSpeed));
+            controller.Localization.DanmakuSpeedLabel, DanmakuDefaults.CssKey, controller.SetSpeed));
         panel.Children.Add(BuildChipSetting(
-            "显示区域", "dmAreaLabel", "data-set-area",
+            controller.Localization.DanmakuArea, "dmAreaLabel", "data-set-area",
             controller.Area.Value, DanmakuDefaults.AreaSteps,
-            DanmakuDefaults.Label, DanmakuDefaults.CssKey, controller.SetArea));
+            controller.Localization.DanmakuAreaLabel, DanmakuDefaults.CssKey, controller.SetArea));
         return root;
     }
 
@@ -45,12 +45,12 @@ internal static partial class DanmakuViews
             Id = "dmSettingsBtn",
             Class = className,
             Ref = controller.SettingsButtonRef,
-            AriaLabel = open ? "收起弹幕设置" : "展开弹幕设置",
+            AriaLabel = open ? controller.Localization.DanmakuCloseSettings : controller.Localization.DanmakuOpenSettings,
             OnClick = _ => controller.ToggleSettings(),
             Children =
             [
                 PlayerKitNodes.Icon(PlayerKitIcons.Sliders, "lf-icon--16"),
-                new Span("设置"),
+                new Span(controller.Localization.DanmakuSettings),
                 PlayerKitNodes.Icon(PlayerKitIcons.Chevron, "lf-icon--14 lf-pill__chev"),
             ],
         };
@@ -67,7 +67,7 @@ internal static partial class DanmakuViews
             Id = inline ? null : "dmToggle",
             Class = inline ? "dm-toggle dm-toggle--inline" : "dm-toggle",
             Role = Role.Switch,
-            AriaLabel = "弹幕开关",
+            AriaLabel = controller.Localization.DanmakuToggleAria,
             OnClick = _ => controller.ToggleOn(),
             Children =
             [
@@ -76,7 +76,7 @@ internal static partial class DanmakuViews
                     Class = "dm-toggle__track",
                     Children = [new Span { Class = "dm-toggle__thumb" }],
                 },
-                new Span(on ? "已开启" : "已关闭"),
+                new Span(on ? controller.Localization.DanmakuEnabled : controller.Localization.DanmakuDisabled),
             ],
         };
         button.Attributes["aria-checked"] = on ? "true" : "false";
@@ -95,7 +95,7 @@ internal static partial class DanmakuViews
                     Class = "dm-setting__toggle-row",
                     Children =
                     [
-                        new Span("显示弹幕") { Id = "dmToggleSettingLabel", Class = "dm-setting__label" },
+                        new Span(controller.Localization.DanmakuShowSetting) { Id = "dmToggleSettingLabel", Class = "dm-setting__label" },
                         BuildToggleButton(controller, inline: true),
                     ],
                 },
@@ -110,7 +110,7 @@ internal static partial class DanmakuViews
             Class = "dm-setting__head",
             Children =
             [
-                new Span("不透明度") { Id = "dmOpacityLabel", Class = "dm-setting__label" },
+                new Span(controller.Localization.DanmakuOpacity) { Id = "dmOpacityLabel", Class = "dm-setting__label" },
                 new Text { Id = "dmOpacityValue", Class = "dm-setting__value", BindContent = () => $"{controller.Opacity.Value}%" },
             ],
         };
@@ -123,7 +123,7 @@ internal static partial class DanmakuViews
             BindStyle = () => BuildOpacityStyle(controller),
             TabIndex = 0,
             Role = Role.Slider,
-            AriaLabel = "不透明度",
+            AriaLabel = controller.Localization.DanmakuOpacity,
             OnPointerDown = controller.OnOpacityPointerDown,
             OnPointerMove = controller.OnOpacityPointerMove,
             OnPointerUp = controller.OnOpacityPointerUp,

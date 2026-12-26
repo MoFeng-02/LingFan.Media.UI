@@ -12,6 +12,7 @@ public sealed partial class VideoViewPlayer
     private IBufferManager? _bufferManager;
     private Func<Node>? _stageFactory;
     private Action<PlayerEpisode>? _episodeSelected;
+    private PlayerLocalization _localization = PlayerLocalization.Default;
 
     /// <summary>播放内容（分集、章节、海报与展示文案）；未提供或分集为空时不渲染界面。</summary>
     public PlayerContent? Content
@@ -84,6 +85,20 @@ public sealed partial class VideoViewPlayer
         }
     }
 
+    /// <summary>播放器与弹幕控件的界面文案表；默认简体中文，可在挂载前替换为其它语言。</summary>
+    public PlayerLocalization Localization
+    {
+        get => _localization;
+        set
+        {
+            PlayerLocalization next = value ?? PlayerLocalization.Default;
+            if (ReferenceEquals(_localization, next))
+                return;
+            _localization = next;
+            _player.Localization = next;
+        }
+    }
+
     /// <summary>可选的自定义舞台内容工厂（例如返回绑定了播放器的 VideoView）；为空时使用 <see cref="PlayerContent.Poster"/>。</summary>
     public Func<Node>? StageFactory
     {
@@ -120,6 +135,7 @@ public sealed partial class VideoViewPlayer
         ReferenceEquals(player._bufferManager, _bufferManager) &&
         ReferenceEquals(player._stageFactory, _stageFactory) &&
         ReferenceEquals(player._episodeSelected, _episodeSelected) &&
+        ReferenceEquals(player._localization, _localization) &&
         player.AutoHideChrome == AutoHideChrome &&
         player.AutoHideDelay == AutoHideDelay &&
         player.KeepDanmakuWhenIdle == KeepDanmakuWhenIdle;
@@ -135,6 +151,7 @@ public sealed partial class VideoViewPlayer
         Buffer = player.Buffer;
         StageFactory = player.StageFactory;
         EpisodeSelected = player.EpisodeSelected;
+        Localization = player.Localization;
         AutoHideChrome = player.AutoHideChrome;
         AutoHideDelay = player.AutoHideDelay;
         KeepDanmakuWhenIdle = player.KeepDanmakuWhenIdle;

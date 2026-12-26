@@ -39,7 +39,7 @@ public sealed record PlayerContent
 public sealed record PlayerSettings
 {
     /// <summary>倍速档位；默认 0.75、1、1.25、1.5、2 倍。</summary>
-    public IReadOnlyList<double> SpeedSteps { get; init; } = [0.75, 1, 1.25, 1.5, 2];
+    public IReadOnlyList<double> SpeedSteps { get; init; } = PlayerDefaults.DefaultSpeedSteps;
 
     /// <summary>清晰度选项标签；为空时不显示清晰度胶囊与托盘选项组。</summary>
     public IReadOnlyList<string> QualityOptions { get; init; } = [];

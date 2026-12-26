@@ -17,7 +17,7 @@ CPU frame conversion follows the frame's color information: `SoftwareFrameResour
 
 The package also ships content-agnostic player UI controls. They contain no built-in episodes, poster, danmaku items or playback clock; the host injects content and binds real media services:
 
-- `VideoViewPlayer` — the composite player block (stage, title area, progress rail, transport, option tray and optional danmaku overlay/bar). It fills its container. `Player` (`IMediaPlayer`) supplies position, duration, state, volume, mute and playback rate through properties/events and receives play, pause, seek and rate commands. `Buffer` (`IBufferManager`) supplies buffered duration through `BufferProgressChanged`, so the progress rail shows the real buffered range. `StageFactory` can return a real `VideoView` bound to the same player; otherwise `PlayerContent.Poster` is shown.
+- `VideoViewPlayer` — the composite player block (stage, title area, progress rail, transport, option tray and optional danmaku overlay/bar). It fills its container. `Player` (`IMediaPlayer`) supplies position, duration, state, volume, mute and playback rate through properties/events and receives play, pause, seek and rate commands. `Buffer` (`IBufferManager`) supplies buffered duration through `BufferProgressChanged`, so the progress rail shows the real buffered range. Volume and mute updates go through `MediaVolumeWriter` in `LingFan.Media.UI.Shared`, which keeps them off the UI thread and coalesces pending writes. `StageFactory` can return a real `VideoView` bound to the same player; otherwise `PlayerContent.Poster` is shown.
 - `PlayerContent` / `PlayerSettings` — host-supplied episodes, chapters, series/category/badge text, poster image, speed steps and quality/aspect option labels. No episodes means the player block renders nothing.
 - `DanmakuController` / `DanmakuOptions` — danmaku state machine and its injected initial items, count, max length, opacity, size, speed, area and on/off initial state. `DanmakuOptions.InitialItems` is the only source of danmaku entries; submissions use local state until a host replaces `Submit`/send behavior.
 - `DanmakuView` / `DanmakuOverlay` — standalone danmaku card (stage + composer dock) and a stage-only overlay. Both consume a `DanmakuController`; `DanmakuOverlay.Paused` freezes animation with the player pause state.
@@ -64,6 +64,34 @@ All styling is shipped as global CSS scoped to the controls' own `.lf-*` / `.dm-
 - In touch mode a tap on a visible playing stage hides the chrome immediately; common play/pause button semantics remain on the transport controls.
 - The countdown does not hide chrome while paused/buffering/ended, while the tray or danmaku bar/settings are open, or while an editable field has focus. Closing those resumes the countdown.
 - `KeepDanmakuWhenIdle=true` keeps the danmaku layer visible while the rest of the chrome hides.
+
+### Localization
+
+All built-in UI text (labels, tooltips, accessibility names, formatted episode/chapter/volume text, validation errors and toasts) is read from a `PlayerLocalization` instance. The default instance is Simplified Chinese; derive from `PlayerLocalization` and override the virtual members for another language, then assign it before mounting:
+
+```csharp
+sealed class EnglishLocalization : PlayerLocalization
+{
+    public override string Play => "Play";
+    public override string Pause => "Pause";
+    public override string DanmakuHeading => "Comments";
+}
+
+var localization = new EnglishLocalization();
+var controller = new DanmakuController(new DanmakuOptions { InitialItems = myDanmakuItems })
+{
+    Localization = localization,
+};
+var playerBlock = new VideoViewPlayer
+{
+    Content = content,
+    Player = player,
+    Danmaku = controller,
+    Localization = localization,
+};
+```
+
+`VideoViewPlayer.Localization` covers the player block and `DanmakuController.Localization` covers the standalone danmaku card, composer and settings. Both expose virtual properties and methods rather than a resource manager, so localization stays AOT-safe and does not depend on reflection. Set the instance before mounting; replacing the text table changes subsequent controller messages, and a remount applies it to already-rendered labels.
 
 ## How to use it
 

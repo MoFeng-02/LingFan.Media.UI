@@ -26,7 +26,7 @@ internal static partial class DanmakuViews
 
     private static string BuildLayerStyle(DanmakuController controller) => string.Create(
         CultureInfo.InvariantCulture,
-        $"--dm-opacity: {controller.Opacity.Value / 100.0:0.##}; --dm-font: {DanmakuDefaults.FontSize(controller.Size.Value)};"
+        $"--dm-opacity: {controller.Opacity.Value / DanmakuDefaults.PercentScale:0.##}; --dm-font: {DanmakuDefaults.FontSize(controller.Size.Value)};"
         + $" --dm-speed: {DanmakuDefaults.SpeedFactor(controller.Speed.Value):0.###};");
 
     private static Div BuildItem(DanmakuController controller, DanmakuItem item)
@@ -50,9 +50,9 @@ internal static partial class DanmakuViews
         if (item.IsFresh)
             node.OnAnimationEnd = _ => controller.RemoveItem(item.Id);
         if (item.IsAuthor)
-            node.Children.Add(PlayerKitNodes.Inline("作者", "dm-item__author"));
+            node.Children.Add(PlayerKitNodes.Inline(controller.Localization.DanmakuAuthor, "dm-item__author"));
         if (item.IsOwn)
-            node.Children.Add(PlayerKitNodes.Inline("我", "dm-item__self"));
+            node.Children.Add(PlayerKitNodes.Inline(controller.Localization.DanmakuOwn, "dm-item__self"));
         node.Children.Add(PlayerKitNodes.Inline(item.Text));
         return node;
     }

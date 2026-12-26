@@ -26,8 +26,8 @@ public sealed partial class VideoViewPlayer : Component
     private readonly Ref<Element> _scrubRef = new();
     private readonly Ref<Element> _volumeSliderRef = new();
     private DanmakuController? _attachedDanmaku;
-    private long _activeScrubPointer = -1;
-    private long _volumePointer = -1;
+    private long _activeScrubPointer = PlayerDefaults.NoPointerId;
+    private long _volumePointer = PlayerDefaults.NoPointerId;
     private bool _suppressStageClick;
     /// <inheritdoc/>
     protected override void OnMount()
@@ -37,6 +37,8 @@ public sealed partial class VideoViewPlayer : Component
             return;
         if (root.Clock is { } clock)
             _player.AttachClock(clock);
+        _volumeWriter.WriteFailed -= OnVolumeWriteFailed;
+        _volumeWriter.WriteFailed += OnVolumeWriteFailed;
         AttachChrome(root);
         AttachDanmaku(Danmaku, root);
         AttachPlayer(Player, root);
@@ -49,6 +51,7 @@ public sealed partial class VideoViewPlayer : Component
     /// <inheritdoc/>
     protected override void OnUnmount()
     {
+        _volumeWriter.WriteFailed -= OnVolumeWriteFailed;
         if (Root is { } root)
         {
             root.Input.PreviewKeyDown -= OnPreviewKeyDown;
@@ -89,7 +92,7 @@ public sealed partial class VideoViewPlayer : Component
             OnClick = OnRootClickActivity,
         };
         string series = string.IsNullOrWhiteSpace(content.SeriesTitle) ? string.Empty : content.SeriesTitle + " ";
-        root.AriaLabel = $"视频播放器：{series}第 {episode.Number} 集 {episode.Title}";
+        root.AriaLabel = Localization.PlayerAria(series, episode);
         root.Attributes["data-playing"] = playing ? "true" : "false";
         root.Attributes["data-episode"] = episode.Number;
         root.Attributes["data-danmaku"] = danmaku is null ? null : "true";

@@ -5,7 +5,7 @@ namespace LingFan.Media.UI.AwAUI;
 
 public sealed partial class DanmakuController
 {
-    private long _opacityPointer = -1;
+    private long _opacityPointer = DanmakuDefaults.NoPointerId;
 
     internal void OnOpacityPointerDown(PointerEvent e)
     {
@@ -27,7 +27,7 @@ public sealed partial class DanmakuController
     {
         if (_opacityPointer != e.PointerId)
             return;
-        _opacityPointer = -1;
+        _opacityPointer = DanmakuDefaults.NoPointerId;
         if (e.CurrentTarget?.HasPointerCapture(e.PointerId) == true)
             e.CurrentTarget.ReleasePointerCapture(e.PointerId);
     }
@@ -40,17 +40,17 @@ public sealed partial class DanmakuController
         {
             case "ArrowLeft":
             case "ArrowDown":
-                next = current - 1;
+                next = current - DanmakuDefaults.OpacityKeyStep;
                 break;
             case "ArrowRight":
             case "ArrowUp":
-                next = current + 1;
+                next = current + DanmakuDefaults.OpacityKeyStep;
                 break;
             case "PageDown":
-                next = current - 10;
+                next = current - DanmakuDefaults.OpacityPageStep;
                 break;
             case "PageUp":
-                next = current + 10;
+                next = current + DanmakuDefaults.OpacityPageStep;
                 break;
             case "Home":
                 next = DanmakuDefaults.MinOpacity;

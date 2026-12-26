@@ -22,7 +22,7 @@ public sealed partial class VideoViewPlayer
             BindStyle = BuildScrubStyle,
             TabIndex = 0,
             Role = Role.Slider,
-            AriaLabel = "播放进度",
+            AriaLabel = Localization.PlaybackProgress,
             OnPointerDown = OnScrubPointerDown,
             OnPointerMove = OnScrubPointerMove,
             OnPointerUp = OnScrubPointerUp,
@@ -43,7 +43,8 @@ public sealed partial class VideoViewPlayer
             {
                 Key = index,
                 Class = "lf-scrub__chapter",
-                Style = string.Create(CultureInfo.InvariantCulture, $"--at: {chapter.At * 100:0.0}%;"),
+                Style = string.Create(
+                    CultureInfo.InvariantCulture, $"--at: {chapter.At * PlayerDefaults.PercentScale:0.0}%;"),
             });
         }
         track.Children.Add(new Span { Class = "lf-scrub__thumb" });
@@ -72,7 +73,7 @@ public sealed partial class VideoViewPlayer
         double time = player.Position.Value;
         string value = string.Create(
             CultureInfo.InvariantCulture,
-            $"--p: {shown * 100:0.000}%; --buffer: {player.BufferRatio * 100:0.000}%; --tip-x: {Math.Clamp(display, 0, 1) * 100:0.00}%;");
+            $"--p: {shown * PlayerDefaults.PercentScale:0.000}%; --buffer: {player.BufferRatio * PlayerDefaults.PercentScale:0.000}%; --tip-x: {Math.Clamp(display, 0, 1) * PlayerDefaults.PercentScale:0.00}%;");
 
         Element? target = _scrubRef.Current;
         int second = (int)Math.Floor(time);
@@ -101,7 +102,7 @@ public sealed partial class VideoViewPlayer
     }
 
     private PlayerChapterInfo TipChapter() =>
-        PlayerDefaults.ChapterAt(_player.Chapters, TipTime(), _player.Duration.Value);
+        PlayerDefaults.ChapterAt(_player.Chapters, TipTime(), _player.Duration.Value, Localization);
 
     private void OnScrubPointerDown(PointerEvent e)
     {
@@ -130,7 +131,7 @@ public sealed partial class VideoViewPlayer
     {
         if (_activeScrubPointer != e.PointerId)
             return;
-        _activeScrubPointer = -1;
+        _activeScrubPointer = PlayerDefaults.NoPointerId;
         if (e.CurrentTarget?.HasPointerCapture(e.PointerId) == true)
             e.CurrentTarget.ReleasePointerCapture(e.PointerId);
         double ratio = _dragRatio.Value ?? PointerRatio(e);
@@ -153,17 +154,17 @@ public sealed partial class VideoViewPlayer
         {
             case "ArrowLeft":
             case "ArrowDown":
-                delta = -5;
+                delta = -PlayerDefaults.ScrubKeyStepSeconds;
                 break;
             case "ArrowRight":
             case "ArrowUp":
-                delta = 5;
+                delta = PlayerDefaults.ScrubKeyStepSeconds;
                 break;
             case "PageDown":
-                delta = -30;
+                delta = -PlayerDefaults.ScrubPageStepSeconds;
                 break;
             case "PageUp":
-                delta = 30;
+                delta = PlayerDefaults.ScrubPageStepSeconds;
                 break;
             case "Home":
                 absolute = 0;

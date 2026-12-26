@@ -20,7 +20,7 @@ internal sealed class PlayerController
 
     private UIClock? _clock;
     private IDisposable? _toastTimer;
-    private double _restoreVolume = 1;
+    private double _restoreVolume = PlayerDefaults.DefaultVolume;
 
     internal State<int> EpisodeIndex { get; } = new(0);
     internal State<double> Position { get; } = new(0);
@@ -29,10 +29,10 @@ internal sealed class PlayerController
     internal State<MediaState> PlaybackState { get; } = new(MediaState.Idle);
     internal State<bool> IsPlaying { get; } = new(false);
     internal State<bool> IsTrayOpen { get; } = new(false);
-    internal State<double> Speed { get; } = new(1);
+    internal State<double> Speed { get; } = new(PlayerDefaults.DefaultPlaybackRate);
     internal State<int> QualityIndex { get; } = new(0);
     internal State<int> AspectIndex { get; } = new(0);
-    internal State<double> Volume { get; } = new(1);
+    internal State<double> Volume { get; } = new(PlayerDefaults.DefaultVolume);
     internal State<bool> IsMuted { get; } = new(false);
     internal State<string?> Toast { get; } = new((string?)null);
 
@@ -40,6 +40,7 @@ internal sealed class PlayerController
     internal IReadOnlyList<string> QualityOptions => _qualityOptions;
     internal IReadOnlyList<string> AspectOptions => _aspectOptions;
     internal IReadOnlyList<PlayerChapter> Chapters => _chapters;
+    internal PlayerLocalization Localization { get; set; } = PlayerLocalization.Default;
 
     internal bool HasEpisodes => _episodes.Count > 0;
     internal int EpisodeCount => _episodes.Count;
@@ -62,9 +63,10 @@ internal sealed class PlayerController
         ? Math.Min(1, Math.Max(ProgressRatio, (Position.Value + BufferedDuration.Value) / Duration.Value))
         : 0;
 
-    internal PlayerChapterInfo Chapter => PlayerDefaults.ChapterAt(_chapters, Position.Value, Duration.Value);
+    internal PlayerChapterInfo Chapter =>
+        PlayerDefaults.ChapterAt(_chapters, Position.Value, Duration.Value, Localization);
 
-    internal string SpeedLabel => PlayerDefaults.SpeedLabel(Speed.Value);
+    internal string SpeedLabel => Localization.SpeedValue(Speed.Value);
     internal string QualityLabel => OptionAt(_qualityOptions, QualityIndex.Value);
     internal string AspectLabel => OptionAt(_aspectOptions, AspectIndex.Value);
 
@@ -85,7 +87,7 @@ internal sealed class PlayerController
                 _speedSteps.Add(step);
         }
         if (_speedSteps.Count == 0)
-            _speedSteps.Add(1);
+            _speedSteps.Add(PlayerDefaults.DefaultPlaybackRate);
 
         CopyOptions(_qualityOptions, settings.QualityOptions);
         CopyOptions(_aspectOptions, settings.AspectOptions);
@@ -99,10 +101,12 @@ internal sealed class PlayerController
         PlaybackState.Value = MediaState.Idle;
         IsPlaying.Value = false;
         IsTrayOpen.Value = false;
-        Speed.Value = _speedSteps.Contains(1) ? 1 : _speedSteps[0];
+        Speed.Value = _speedSteps.Contains(PlayerDefaults.DefaultPlaybackRate)
+            ? PlayerDefaults.DefaultPlaybackRate
+            : _speedSteps[0];
         QualityIndex.Value = 0;
         AspectIndex.Value = 0;
-        Volume.Value = 1;
+        Volume.Value = PlayerDefaults.DefaultVolume;
         IsMuted.Value = false;
         Toast.Value = null;
     }
@@ -142,6 +146,8 @@ internal sealed class PlayerController
     {
         PlaybackState.Value = state;
         IsPlaying.Value = state == MediaState.Playing;
+        if (state == MediaState.Ended && Duration.Value > 0)
+            Position.Value = Duration.Value;
     }
 
     internal void ApplyVolume(float volume, bool muted)
@@ -174,7 +180,7 @@ internal sealed class PlayerController
     internal void SetSpeedValue(double value)
     {
         Speed.Value = value;
-        ShowToast($"倍速 {PlayerDefaults.SpeedLabel(value)}");
+        ShowToast(Localization.SpeedToast(value));
     }
 
     internal void CycleSpeed()
@@ -197,7 +203,7 @@ internal sealed class PlayerController
         if (index < 0 || index >= _qualityOptions.Count)
             return;
         QualityIndex.Value = index;
-        ShowToast($"清晰度 {_qualityOptions[index]}");
+        ShowToast(Localization.QualityToast(_qualityOptions[index]));
     }
 
     internal void CycleAspect()
@@ -212,7 +218,7 @@ internal sealed class PlayerController
         if (index < 0 || index >= _aspectOptions.Count)
             return;
         AspectIndex.Value = index;
-        ShowToast($"画面比例 · {_aspectOptions[index]}");
+        ShowToast(Localization.AspectToast(_aspectOptions[index]));
     }
 
     internal void PrevEpisode() => SetEpisode(EpisodeIndex.Value - 1);
@@ -224,7 +230,7 @@ internal sealed class PlayerController
         if (index < 0 || index >= _episodes.Count)
             return;
         EpisodeIndex.Value = index;
-        ShowToast($"第 {Episode.Number} 集 · {Episode.Title}");
+        ShowToast(Localization.EpisodeMeta(Episode));
     }
 
     internal void SetTrayOpen(bool open) => IsTrayOpen.Value = open;

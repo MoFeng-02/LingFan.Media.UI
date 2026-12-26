@@ -18,13 +18,14 @@ public sealed partial class DanmakuController
     private int _nextLane;
     private int _nextId = 1;
     private readonly int _maxLength;
+    private PlayerLocalization _localization = PlayerLocalization.Default;
 
     /// <summary>初始化弹幕控制器。</summary>
     /// <param name="options">初始配置与初始弹幕；为 null 时使用空条目与默认开关状态。</param>
     public DanmakuController(DanmakuOptions? options = null)
     {
         options ??= new DanmakuOptions();
-        _maxLength = Math.Max(1, options.MaxLength);
+        _maxLength = Math.Max(DanmakuDefaults.MinInputMaxLength, options.MaxLength);
         IReadOnlyList<DanmakuItem> items = options.InitialItems ?? [];
         On = new State<bool>(options.InitiallyOn);
         Count = new State<int>(options.InitialCount ?? items.Count);
@@ -83,6 +84,13 @@ public sealed partial class DanmakuController
     /// <summary>当前载入的弹幕集合。</summary>
     public IReadOnlyList<DanmakuItem> Items => ItemsState.Value;
 
+    /// <summary>弹幕组件的界面文案表；默认简体中文，可在挂载前替换为其它语言。</summary>
+    public PlayerLocalization Localization
+    {
+        get => _localization;
+        set => _localization = value ?? PlayerLocalization.Default;
+    }
+
     /// <summary>输入字符数（按 Unicode 标量值计）。</summary>
     internal int InputLength => CodePointLength(Input.Value);
 
@@ -100,10 +108,10 @@ public sealed partial class DanmakuController
             if (error.Length > 0)
                 return error;
             if (!IsOn)
-                return "弹幕已关闭，打开开关即可继续";
+                return Localization.DanmakuHintDisabled;
             if (InputLength >= _maxLength)
-                return $"已经到 {_maxLength} 字上限了";
-            return "弹幕会从右向左飘过画面";
+                return Localization.DanmakuHintMaxLength(_maxLength);
+            return Localization.DanmakuHintDefault;
         }
     }
 
@@ -145,14 +153,14 @@ public sealed partial class DanmakuController
 
         if (length == 0 || trimmed.Length == 0)
         {
-            Error.Value = "先写点什么，再发送吧";
+            Error.Value = Localization.DanmakuErrorEmpty;
             FocusInput();
             return;
         }
 
         if (length > _maxLength)
         {
-            Error.Value = $"最多 {_maxLength} 个字，删掉一些再发";
+            Error.Value = Localization.DanmakuErrorMaxLength(_maxLength);
             FocusInput();
             return;
         }
@@ -160,7 +168,7 @@ public sealed partial class DanmakuController
         Send(trimmed);
         Input.Value = string.Empty;
         Error.Value = string.Empty;
-        ShowToast("已发送到弹幕层");
+        ShowToast(Localization.DanmakuSent);
         FocusInput();
     }
 
@@ -174,7 +182,7 @@ public sealed partial class DanmakuController
         int start = Math.Clamp(element.SelectionStart, 0, value.Length);
         int end = Math.Clamp(element.SelectionEnd, start, value.Length);
         bool needsSpace = start > 0 && !char.IsWhiteSpace(value[start - 1]);
-        string insertion = needsSpace ? " 🌊" : "🌊";
+        string insertion = Localization.DanmakuEmojiInsertion(needsSpace);
         string next = string.Concat(value.AsSpan(0, start), insertion, value.AsSpan(end));
 
         SetInput(next);
@@ -217,7 +225,10 @@ public sealed partial class DanmakuController
         _nextLane++;
 
         string id = $"fresh-{_nextId++}";
-        double baseDuration = Math.Max(16, 18 + CodePointLength(text) * 0.35);
+        double baseDuration = Math.Max(
+            DanmakuDefaults.MinFlowDurationSeconds,
+            DanmakuDefaults.BaseFlowDurationSeconds
+                + CodePointLength(text) * DanmakuDefaults.FlowSecondsPerCharacter);
         bool still = PrefersReducedMotion;
         var item = new DanmakuItem(id, lane, text, IsOwn: true, BaseDurationSeconds: baseDuration, IsFresh: !still, IsStill: still);
 
@@ -226,7 +237,9 @@ public sealed partial class DanmakuController
 
         int delayMs = still
             ? DanmakuDefaults.StillItemDurationMs
-            : (int)Math.Round((baseDuration * DanmakuDefaults.SpeedFactor(Speed.Peek()) + 2) * 1000);
+            : (int)Math.Round(
+                (baseDuration * DanmakuDefaults.SpeedFactor(Speed.Peek())
+                    + DanmakuDefaults.FlowPaddingSeconds) * DanmakuDefaults.MillisecondsPerSecond);
         if (_clock is not null)
         {
             _removalTimers[id] = _clock.Schedule(TimeSpan.FromMilliseconds(delayMs), () =>

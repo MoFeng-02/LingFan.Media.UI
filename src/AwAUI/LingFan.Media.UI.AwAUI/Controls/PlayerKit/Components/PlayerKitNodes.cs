@@ -21,7 +21,7 @@ internal static class PlayerKitNodes
         return span;
     }
 
-    internal static Div StageChrome(MediaState state, PlayerContent? content)
+    internal static Div StageChrome(MediaState state, PlayerContent? content, PlayerLocalization localization)
     {
         var context = new Div
         {
@@ -34,7 +34,7 @@ internal static class PlayerKitNodes
                     Children =
                     [
                         new Div { Class = "lf-live-dot" },
-                        new Span(PlayerDefaults.StatusText(state)),
+                        new Span(localization.StatusText(state)),
                     ],
                 },
             ],

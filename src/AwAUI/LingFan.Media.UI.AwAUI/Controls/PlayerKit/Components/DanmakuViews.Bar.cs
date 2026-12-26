@@ -14,17 +14,17 @@ internal static partial class DanmakuViews
         {
             Id = "dmBarCancelBtn",
             Class = "dm-bar__cancel",
-            AriaLabel = "取消并返回播放栏",
+            AriaLabel = controller.Localization.DanmakuCancelAria,
             OnClick = _ => onClose(),
             Children =
             [
                 PlayerKitNodes.Icon(PlayerKitIcons.Close, "lf-icon--16"),
-                new Span("取消"),
+                new Span(controller.Localization.DanmakuCancel),
             ],
         };
-        cancel.Attributes["title"] = "返回播放栏";
+        cancel.Attributes["title"] = controller.Localization.DanmakuReturnToPlayback;
 
-        var count = new Span($"{controller.Count.Value} 条弹幕") { Id = "dmCount", Class = "dm-bar__count" };
+        var count = new Span(controller.Localization.DanmakuCount(controller.Count.Value)) { Id = "dmCount", Class = "dm-bar__count" };
         var hint = new Span(controller.HintMessage) { Id = "dmHint", Class = "dm-bar__hint" };
         hint.Attributes["data-error"] = controller.ErrorMessage.Length > 0 ? "true" : null;
 
